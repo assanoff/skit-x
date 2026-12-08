@@ -85,8 +85,7 @@ func TestGroupVsRouteAuth(t *testing.T) {
 	slog.SetDefault(log)
 	handler, err := server.Handler(ctx, cfg, log)
 	is.NoErr(err) // build handler
-	srv := httptest.NewServer(handler)
-	t.Cleanup(srv.Close)
+	srv := startServer(t, handler)
 
 	// product group is fully guarded (WithApp): a read without a token -> 401.
 	resp := doReq(t, srv, http.MethodGet, "/products", "")

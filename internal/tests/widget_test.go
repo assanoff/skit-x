@@ -113,9 +113,18 @@ func newTestServer(ctx context.Context, t *testing.T) (*httptest.Server, config.
 	if err != nil {
 		t.Fatalf("build handler: %v", err)
 	}
-	srv := httptest.NewServer(handler)
-	t.Cleanup(srv.Close)
-	return srv, cfg
+	return startServer(t, handler), cfg
+}
+
+// startServer serves handler on the in-memory network of httptest, closed at
+// the end of the test; requests reach it only through srv.Client(). Client is
+// called here because its first call sets srv.URL, which the request helpers
+// read before they ask for the client.
+func startServer(t *testing.T, handler http.Handler) *httptest.Server {
+	t.Helper()
+	srv := httptest.NewTestServer(t, handler)
+	srv.Client()
+	return srv
 }
 
 // startPostgres launches a Postgres container, runs migrations via the SDK's

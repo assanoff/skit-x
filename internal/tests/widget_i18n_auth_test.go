@@ -67,8 +67,7 @@ func TestWidgetAuth(t *testing.T) {
 	if err != nil {
 		t.Fatalf("build handler: %v", err)
 	}
-	srv := httptest.NewServer(handler)
-	t.Cleanup(srv.Close)
+	srv := startServer(t, handler)
 
 	const body = `{"name":"secured","description":"x"}`
 

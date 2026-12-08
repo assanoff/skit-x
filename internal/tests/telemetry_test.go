@@ -6,7 +6,6 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -53,8 +52,7 @@ func TestTracesReachCollector(t *testing.T) {
 	if err != nil {
 		t.Fatalf("build handler: %v", err)
 	}
-	srv := httptest.NewServer(handler)
-	t.Cleanup(srv.Close)
+	srv := startServer(t, handler)
 
 	resp := doReq(t, srv, http.MethodGet, "/widgets", "")
 	_ = resp.Body.Close()

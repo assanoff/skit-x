@@ -43,7 +43,7 @@ func TestWidgetWebhookHTTPMW(t *testing.T) {
 		mu       sync.Mutex
 		gotBody  []byte
 	)
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if attempts.Add(1) == 1 {
 			w.WriteHeader(http.StatusServiceUnavailable)
 			return
@@ -54,11 +54,11 @@ func TestWidgetWebhookHTTPMW(t *testing.T) {
 		mu.Unlock()
 		w.WriteHeader(http.StatusOK)
 	}))
-	t.Cleanup(srv.Close)
 
+	// The retry transport runs on top of the receiver's in-memory transport.
 	client := &http.Client{
 		Timeout: 2 * time.Second,
-		Transport: httpmw.NewRetryTransport(nil, httpmw.RetryConfig{
+		Transport: httpmw.NewRetryTransport(srv.Client().Transport, httpmw.RetryConfig{
 			Backoff: retry.Backoff{
 				Base: 10 * time.Millisecond, Max: 100 * time.Millisecond,
 				MaxAttempts: 4, Jitter: 0.1,

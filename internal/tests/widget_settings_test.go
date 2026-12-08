@@ -4,7 +4,6 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	"github.com/matryer/is"
@@ -36,8 +35,7 @@ func TestWidgetSettings(t *testing.T) {
 	slog.SetDefault(log) // quiet dim/closer init logs
 	handler, err := server.Handler(ctx, cfg, log)
 	is.NoErr(err)
-	srv := httptest.NewServer(handler)
-	t.Cleanup(srv.Close)
+	srv := startServer(t, handler)
 
 	got := mustDo(t, srv, http.MethodGet, "/admin/widget-settings", "", http.StatusOK)
 	is.Equal(got["read_only"], true)
