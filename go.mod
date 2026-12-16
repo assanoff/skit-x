@@ -3,7 +3,7 @@ module github.com/assanoff/skit-x
 go 1.27
 
 require (
-	github.com/assanoff/skit v0.7.0
+	github.com/assanoff/skit v0.20.0
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.31.0
 	github.com/matryer/is v1.4.1

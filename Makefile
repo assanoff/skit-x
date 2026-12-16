@@ -260,7 +260,7 @@ breaking-rest: openapi ## Detect breaking REST changes (oasdiff) vs the spec at 
 	if [ -z "$$cur" ]; then echo ">> no tag yet — REST baseline unavailable, skipping"; exit 0; fi; \
 	base=$$(mktemp); \
 	if ! git show $$cur:$(SPEC) > $$base 2>/dev/null; then echo ">> no $(SPEC) at $$cur, skipping"; exit 0; fi; \
-	$(GO) run $(OASDIFF) breaking $$base $(SPEC)
+	$(GO) run $(OASDIFF) breaking --fail-on ERR $$base $(SPEC)
 
 .PHONY: proto-tools
 proto-tools: ## Install protobuf codegen tools (buf, protoc-gen-go, protoc-gen-go-grpc)
@@ -284,8 +284,9 @@ tools: proto-tools ## Install convenience dev tools (test output, proto)
 #   - REST    : oasdiff on the OpenAPI  (make breaking-rest)
 #
 # release-suggest aggregates all three; release-auto tags gorelease's suggestion
-# but refuses when a wire gate (gRPC/REST) reports a breaking change (those
-# require a deliberate major). check-version enforces one semver step.
+# but refuses when a wire gate (gRPC/REST) reports a breaking change: that bump is
+# a deliberate one, a minor on v0.x and a major from v1 on. check-version enforces
+# one semver step.
 # ---------------------------------------------------------------------------
 .PHONY: gorelease
 gorelease: ## Go-API diff of the public packages (api/, core/, gen/) vs the latest tag
@@ -294,14 +295,14 @@ gorelease: ## Go-API diff of the public packages (api/, core/, gen/) vs the late
 .PHONY: release-suggest
 release-suggest: openapi ## Suggest the next version from the Go + gRPC + REST contract diffs
 	@echo "── Go API (gorelease) ──";   $(GO) run $(GORELEASE) || true
-	@echo "── gRPC (buf breaking) ──";  $(MAKE) -s breaking      && echo "  gRPC: compatible" || echo "  gRPC: BREAKING -> major"
-	@echo "── REST (oasdiff) ──";       $(MAKE) -s breaking-rest && echo "  REST: compatible" || echo "  REST: BREAKING -> major"
-	@echo "Pick gorelease's suggestion, OR a major bump if any wire gate is BREAKING."
+	@echo "── gRPC (buf breaking) ──";  $(MAKE) -s breaking      && echo "  gRPC: compatible" || echo "  gRPC: BREAKING"
+	@echo "── REST (oasdiff) ──";       $(MAKE) -s breaking-rest && echo "  REST: compatible" || echo "  REST: BREAKING"
+	@echo "Pick gorelease's suggestion; if any wire gate is BREAKING: a minor on v0.x, a major from v1 on."
 
 .PHONY: release-auto
 release-auto: check-clean openapi ## Tag & push gorelease's suggested version (refuses on a wire-contract break)
-	@$(MAKE) -s breaking      || { echo "gRPC contract broke — bump a MAJOR: make release V=vX.0.0"; exit 1; }
-	@$(MAKE) -s breaking-rest || { echo "REST contract broke — bump a MAJOR: make release V=vX.0.0"; exit 1; }
+	@$(MAKE) -s breaking      || { echo "gRPC contract broke — bump a minor on v0.x, a major from v1 on: make release V=..."; exit 1; }
+	@$(MAKE) -s breaking-rest || { echo "REST contract broke — bump a minor on v0.x, a major from v1 on: make release V=..."; exit 1; }
 	@v=$$($(GO) run $(GORELEASE) 2>/dev/null | sed -n 's/^Suggested version: //p'); \
 	if [ -z "$$v" ]; then \
 		echo "gorelease gave no suggestion (incompatible Go API or first release) — use make release V=..."; exit 1; \
