@@ -16,7 +16,6 @@ import (
 	"github.com/assanoff/skit/order"
 	"github.com/assanoff/skit/page"
 	"github.com/assanoff/skit/rest"
-	"github.com/assanoff/skit/rest/jsonapi"
 	"github.com/assanoff/skit/translation"
 
 	widgetcore "github.com/assanoff/skit-x/core/widget"
@@ -70,9 +69,6 @@ func (h *Handler) Routes(handle rest.Handle) {
 	// ?page/?rows offset paging. The literal /cursor segment is matched ahead of
 	// /{id} by net/http's pattern precedence.
 	handle("GET /widgets/cursor", h.queryCursor)
-	// JSON:API variants: the same data as application/vnd.api+json.
-	handle("GET /widgets/jsonapi", h.queryJSONAPI)
-	handle("GET /widgets/jsonapi/{id}", h.queryByIDJSONAPI)
 	handle("GET /widgets/{id}", h.queryByID)
 
 	handle("POST /widgets", h.create, guard)
@@ -277,53 +273,6 @@ func (h *Handler) queryByID(ctx context.Context, r *http.Request) rest.ResponseE
 	}
 	// Returned directly so the translationrest middleware can translate it.
 	return toResponse(w)
-}
-
-// queryJSONAPI lists widgets as a JSON:API collection. It mirrors query but
-// returns the WidgetResource DTO (jsonapi-tagged) via jsonapi.Payload, which
-// builds the application/vnd.api+json document. Content is canonical (the
-// JSON:API encoder is not wired into the per-record translation middleware).
-//
-//	@Summary	List widgets (JSON:API)
-//	@Tags		widgets
-//	@Produce	application/vnd.api+json
-//	@Router		/widgets/jsonapi [get]
-func (h *Handler) queryJSONAPI(ctx context.Context, r *http.Request) rest.ResponseEncoder {
-	q := r.URL.Query()
-	pg, err := page.Parse(q.Get("page"), q.Get("rows"))
-	if err != nil {
-		return errs.New(errs.InvalidArgument, err)
-	}
-	by, err := order.Parse(widgetcore.SortableFields, q.Get("order_by"), widgetcore.DefaultOrder)
-	if err != nil {
-		return errs.New(errs.InvalidArgument, err)
-	}
-
-	ws, err := h.core.Query(ctx, parseWidgetFilter(q), by, pg)
-	if err != nil {
-		return errs.From(err)
-	}
-	return jsonapi.Payload(toResourceList(ws))
-}
-
-// queryByIDJSONAPI returns a single widget as a JSON:API resource.
-//
-//	@Summary	Get a widget (JSON:API)
-//	@Tags		widgets
-//	@Produce	application/vnd.api+json
-//	@Param		id	path	string	true	"Widget ID"
-//	@Router		/widgets/jsonapi/{id} [get]
-func (h *Handler) queryByIDJSONAPI(ctx context.Context, r *http.Request) rest.ResponseEncoder {
-	id, err := uuid.Parse(rest.Param(r, "id"))
-	if err != nil {
-		return errs.Newf(errs.InvalidArgument, "invalid id %q", rest.Param(r, "id"))
-	}
-
-	w, err := h.core.QueryByID(ctx, id)
-	if err != nil {
-		return errs.From(err)
-	}
-	return jsonapi.Payload(toResource(w))
 }
 
 // update applies a partial update to a widget.

@@ -50,7 +50,7 @@ func (req *UpdateUserReq) Validate() error {
 
 // Response is the REST representation of a user. It implements rest.ResponseEncoder, so
 // a handler returns it directly — the ResponseEncoder seam (plain JSON here; a module
-// may swap in JSON:API or protobuf by implementing Encode differently).
+// may swap in another format by implementing Encode differently).
 type Response struct {
 	ID        string    `json:"id"`
 	Email     string    `json:"email"`

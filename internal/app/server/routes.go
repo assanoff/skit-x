@@ -40,7 +40,7 @@ func Install(ctx context.Context, a *App, r *router.Router) {
 	d := a.d
 	api := r.With(
 		// Trace opens the server span of every business request, named after
-		// the route ("GET /widgets/jsonapi/{id}"), and returns its traceparent.
+		// the route ("GET /widgets/{id}"), and returns its traceparent.
 		// Everything below runs inside it: the access log lines carry its trace
 		// id.
 		middleware.Trace(middleware.TraceConfig{TracerProvider: d.TracerProvider}),

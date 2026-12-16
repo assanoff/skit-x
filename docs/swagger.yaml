@@ -333,22 +333,3 @@ paths:
       summary: Bulk-import widgets (async)
       tags:
       - widgets
-  /widgets/jsonapi:
-    get:
-      responses: {}
-      summary: List widgets (JSON:API)
-      tags:
-      - widgets
-  /widgets/jsonapi/{id}:
-    get:
-      parameters:
-      - description: Widget ID
-        in: path
-        name: id
-        required: true
-        schema:
-          type: string
-      responses: {}
-      summary: Get a widget (JSON:API)
-      tags:
-      - widgets

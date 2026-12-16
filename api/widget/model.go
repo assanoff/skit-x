@@ -230,33 +230,3 @@ func toResponseList(ws []widgetcore.Widget) ResponseList {
 	}
 	return out
 }
-
-// Resource is the JSON:API representation of a widget. Its fields are tagged for
-// github.com/hashicorp/jsonapi, which assembles the document — the handler just
-// returns jsonapi.Payload(resource). It is an alternative DTO to Response for
-// clients that speak JSON:API (see the /widgets/jsonapi endpoints).
-type Resource struct {
-	ID          string    `jsonapi:"primary,widgets"`
-	Name        string    `jsonapi:"attr,name"`
-	Description string    `jsonapi:"attr,description"`
-	CreatedAt   time.Time `jsonapi:"attr,createdAt,iso8601"`
-	UpdatedAt   time.Time `jsonapi:"attr,updatedAt,iso8601"`
-}
-
-func toResource(w widgetcore.Widget) *Resource {
-	return &Resource{
-		ID:          w.ID.String(),
-		Name:        w.Name,
-		Description: w.Description,
-		CreatedAt:   w.CreatedAt,
-		UpdatedAt:   w.UpdatedAt,
-	}
-}
-
-func toResourceList(ws []widgetcore.Widget) []*Resource {
-	out := make([]*Resource, len(ws))
-	for i, w := range ws {
-		out[i] = toResource(w)
-	}
-	return out
-}
