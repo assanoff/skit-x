@@ -2,6 +2,7 @@ package idempotency_test
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -135,45 +136,46 @@ func TestHTTPStoreUnavailable(t *testing.T) {
 	is.Equal(calls, 0)
 }
 
-// acker counts its calls and returns verdict.
-func acker(calls *int, verdict broker.Action) broker.Handler {
-	return func(context.Context, broker.Message) broker.Action {
+// handler counts its calls and returns err.
+func handler(calls *int, err error) broker.Handler {
+	return func(context.Context, broker.Message) error {
 		*calls++
-		return verdict
+		return err
 	}
 }
 
-func TestHandlerRepeatIsAcked(t *testing.T) {
+func TestHandlerRepeatSucceeds(t *testing.T) {
 	is := is.New(t)
 	k := dedup.NewMemory()
 	calls := 0
-	h := idempotency.Handler(k, "audit", acker(&calls, broker.Ack))
+	h := idempotency.Handler(k, "audit", handler(&calls, nil))
 	m := broker.Message{ID: "e1", Source: "shop"}
 
-	is.Equal(h(t.Context(), m), broker.Ack)
-	is.Equal(h(t.Context(), m), broker.Ack) // the redelivery is acked
-	is.Equal(calls, 1)                      // without the handler
+	is.NoErr(h(t.Context(), m))
+	is.NoErr(h(t.Context(), m)) // the redelivery is a success
+	is.Equal(calls, 1)          // without the handler
 
-	other := idempotency.Handler(k, "billing", acker(&calls, broker.Ack))
-	is.Equal(other(t.Context(), m), broker.Ack)
+	other := idempotency.Handler(k, "billing", handler(&calls, nil))
+	is.NoErr(other(t.Context(), m))
 	is.Equal(calls, 2) // another group runs its own handler
 }
 
-func TestHandlerVerdictFreesKey(t *testing.T) {
+func TestHandlerErrorFreesKey(t *testing.T) {
 	is := is.New(t)
 	calls := 0
-	h := idempotency.Handler(dedup.NewMemory(), "audit", acker(&calls, broker.Requeue))
+	bad := broker.Permanent(errors.New("bad payload"))
+	h := idempotency.Handler(dedup.NewMemory(), "audit", handler(&calls, bad))
 	m := broker.Message{ID: "e1", Source: "shop"}
 
-	is.Equal(h(t.Context(), m), broker.Requeue) // the verdict of the handler
-	is.Equal(h(t.Context(), m), broker.Requeue)
-	is.Equal(calls, 2) // the redelivery runs the handler again
+	is.True(broker.IsPermanent(h(t.Context(), m))) // the error of the handler, its mark kept
+	is.True(broker.IsPermanent(h(t.Context(), m)))
+	is.Equal(calls, 2) // the next attempt runs the handler again
 }
 
 func TestHandlerWithoutID(t *testing.T) {
 	is := is.New(t)
 	calls := 0
-	h := idempotency.Handler(dedup.NewMemory(), "audit", acker(&calls, broker.Ack))
+	h := idempotency.Handler(dedup.NewMemory(), "audit", handler(&calls, nil))
 
 	h(t.Context(), broker.Message{Source: "shop"})
 	h(t.Context(), broker.Message{Source: "shop"})
@@ -183,9 +185,11 @@ func TestHandlerWithoutID(t *testing.T) {
 func TestHandlerStoreUnavailable(t *testing.T) {
 	is := is.New(t)
 	calls := 0
-	h := idempotency.Handler(closedRedis(t), "audit", acker(&calls, broker.Ack))
+	h := idempotency.Handler(closedRedis(t), "audit", handler(&calls, nil))
 
-	is.Equal(h(t.Context(), broker.Message{ID: "e1"}), broker.Requeue)
+	err := h(t.Context(), broker.Message{ID: "e1"})
+	is.True(errors.Is(err, dedup.ErrUnavailable)) // retried
+	is.True(!broker.IsPermanent(err))
 	is.Equal(calls, 0)
 }
 

@@ -23,14 +23,9 @@ const Header = "Idempotency-Key"
 // anonymous owns the keys of a request without a principal (auth off).
 const anonymous = "anonymous"
 
-var (
-	// errNotStored marks a response that is not stored: a retry runs the
-	// handler again.
-	errNotStored = errors.New("idempotency: the response is not stored")
-	// errNotAcked marks a verdict other than Ack: the redelivery runs the
-	// handler again.
-	errNotAcked = errors.New("idempotency: the message is not acked")
-)
+// errNotStored marks a response that is not stored: a retry runs the handler
+// again.
+var errNotStored = errors.New("idempotency: the response is not stored")
 
 // HTTP returns application middleware that runs a POST once per
 // Idempotency-Key of its caller and answers its retries with the stored
@@ -138,29 +133,18 @@ func retryAfter(ctx context.Context) {
 // id of the message, so the replicas of a group share the records and other
 // groups do not; a message without an id goes straight to h.
 //
-// A verdict other than Ack is an error of the call: the key is freed and the
-// redelivery runs h again. A repeat of a handled message is acked; a busy or
-// unavailable store requeues it.
+// An error of h frees the key and is returned as it is, so the next attempt
+// runs h again. A repeat of a handled message is a success without h; a busy or
+// unavailable store is an error to retry.
 func Handler(k *dedup.Keeper, group string, h broker.Handler) broker.Handler {
-	return func(ctx context.Context, m broker.Message) broker.Action {
+	return func(ctx context.Context, m broker.Message) error {
 		if m.ID == "" {
 			return h(ctx, m)
 		}
-		verdict := broker.Ack
 		_, err := k.Do(ctx, join("broker", group, m.Source, m.ID), func(ctx context.Context) (struct{}, error) {
-			verdict = h(ctx, m)
-			if verdict != broker.Ack {
-				return struct{}{}, errNotAcked
-			}
-			return struct{}{}, nil
+			return struct{}{}, h(ctx, m)
 		})
-		if errors.Is(err, errNotAcked) {
-			return verdict
-		}
-		if err != nil {
-			return broker.Requeue
-		}
-		return broker.Ack
+		return err
 	}
 }
 

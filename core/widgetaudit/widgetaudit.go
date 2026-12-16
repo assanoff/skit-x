@@ -13,11 +13,13 @@
 //
 // widget_event_log is partitioned by the month of the time of the event;
 // Partitions keeps its partitions (the partition package of skit). An event of
-// a month without a partition is requeued until its partition is made.
+// a month without a partition is retried until its partition is made.
 package widgetaudit
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"log/slog"
 	"time"
 	"uuid"
@@ -50,19 +52,16 @@ func Partitions(log *slog.Logger, db *dbx.DB, retention time.Duration) (*partiti
 }
 
 // Handle implements broker.Handler: it writes one audit row per event. A
-// malformed id or an event without a time is dropped (Discard) — retrying
-// cannot fix it; a transient DB error, a month without a partition included,
-// requeues so the message is retried. The consumer span records either
-// verdict as its error.
-func (r *Recorder) Handle(ctx context.Context, m broker.Message) broker.Action {
+// malformed id or an event without a time is Permanent — retrying cannot fix
+// it; a transient DB error, a month without a partition included, is retried.
+// The consumer logs the error and marks its span with it.
+func (r *Recorder) Handle(ctx context.Context, m broker.Message) error {
 	id, err := uuid.Parse(m.ID)
 	if err != nil {
-		r.log.WarnContext(ctx, "widgetaudit: bad event id, dropping", "id", m.ID, "err", err)
-		return broker.Discard
+		return broker.Permanent(fmt.Errorf("widgetaudit: event id: %w", err))
 	}
 	if m.Time.IsZero() {
-		r.log.WarnContext(ctx, "widgetaudit: event without a time, dropping", "event_id", id)
-		return broker.Discard
+		return broker.Permanent(errors.New("widgetaudit: event without a time"))
 	}
 
 	// received_at defaults to now() in the schema.
@@ -78,9 +77,8 @@ func (r *Recorder) Handle(ctx context.Context, m broker.Message) broker.Action {
 	}{EventID: dbx.UUID(id), OccurredAt: m.Time, Type: m.Type, Payload: m.Data}
 
 	if err := dbx.NamedExec(ctx, r.db, q, arg); err != nil {
-		r.log.ErrorContext(ctx, "widgetaudit: record failed, requeueing", "event_id", id, "err", err)
-		return broker.Requeue
+		return fmt.Errorf("widgetaudit: record: %w", err)
 	}
 	r.log.InfoContext(ctx, "widgetaudit: recorded event", "event_id", id, "type", m.Type)
-	return broker.Ack
+	return nil
 }

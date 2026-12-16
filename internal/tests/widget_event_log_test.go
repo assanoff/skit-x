@@ -17,8 +17,8 @@ import (
 )
 
 // The event log records an event once — a redelivery adds no row — in the
-// partition of the month of the event. An event without a time is dropped; one
-// of a month without a partition goes back to the queue.
+// partition of the month of the event. An event without a time is given up on;
+// one of a month without a partition is retried.
 func TestWidgetEventLog(t *testing.T) {
 	if testing.Short() {
 		t.Skip("integration test requires docker")
@@ -39,8 +39,8 @@ func TestWidgetEventLog(t *testing.T) {
 		Time: time.Now(),
 		Data: []byte(`{"id":"1"}`),
 	}
-	is.Equal(rec.Handle(ctx, m), broker.Ack)
-	is.Equal(rec.Handle(ctx, m), broker.Ack) // the redelivery
+	is.NoErr(rec.Handle(ctx, m))
+	is.NoErr(rec.Handle(ctx, m)) // the redelivery
 	month := "widget_event_log_" + m.Time.UTC().Format("2006_01")
 	n, err := dbx.QueryOne[int](ctx, db, "SELECT count(*) FROM "+month)
 	is.NoErr(err)
@@ -48,9 +48,11 @@ func TestWidgetEventLog(t *testing.T) {
 
 	noTime := m
 	noTime.ID, noTime.Time = uuid.New().String(), time.Time{}
-	is.Equal(rec.Handle(ctx, noTime), broker.Discard)
+	is.True(broker.IsPermanent(rec.Handle(ctx, noTime)))
 
 	nextYear := m
 	nextYear.ID, nextYear.Time = uuid.New().String(), m.Time.AddDate(1, 0, 0)
-	is.Equal(rec.Handle(ctx, nextYear), broker.Requeue) // no partition yet
+	err = rec.Handle(ctx, nextYear) // no partition yet
+	is.True(err != nil)
+	is.True(!broker.IsPermanent(err))
 }
