@@ -17,6 +17,7 @@ import (
 	"github.com/assanoff/skit/translation/translationrest"
 
 	"github.com/assanoff/skit-x/internal/app/config"
+	"github.com/assanoff/skit-x/internal/app/deps"
 	"github.com/assanoff/skit-x/internal/app/idempotency"
 	"github.com/assanoff/skit-x/internal/app/reqctx"
 )
@@ -102,11 +103,9 @@ func Install(ctx context.Context, a *App, r *router.Router) {
 //     city) into the context; everything below reads from there instead of
 //     re-parsing headers.
 //   - mid.Chain bundles, in order: the outcome counter
-//     (skit_rest_outcomes_total by domain code, "ok" for success) ->
-//     LocalizeErrors (localizes any *errs.Error into the request language
-//     resolved by reqctx.Language) -> MaskInternal (hides 5xx detail from
-//     clients in production) -> Errors (records 5xx on the trace span + logs
-//     them) -> Panics (turns a handler panic into a clean Internal error).
+//     (skit_rest_outcomes_total by domain code, "ok" for success) -> Errors
+//     (answers with the errors as errorPolicy says and logs a 5xx) -> Panics
+//     (turns a handler panic into a clean Internal error).
 //   - translationrest translates per-record content: when a handler returns a
 //     translation.Translatable (or TranslatableList) it applies the stored
 //     translation in place — so widget read handlers stay translation-agnostic.
@@ -123,14 +122,22 @@ func (a *App) appMids(ctx context.Context) []rest.MidFunc {
 	a.mids = make([]rest.MidFunc, 0, 3)
 	a.mids = append(a.mids, reqctx.Middleware())
 	a.mids = append(a.mids, mid.Chain(mid.Config{
-		Translator:   d.Translator(ctx),
-		Lang:         reqctx.Language,
-		Logger:       d.Logger,
-		MaskInternal: d.Opts.Env == "production",
-		Metrics:      d.Metrics,
+		Errors:  errorPolicy(ctx, d),
+		Logger:  d.Logger,
+		Metrics: d.Metrics,
 	})...)
 	a.mids = append(a.mids, translationrest.MiddlewareWithLang(d.Logger, d.Translation(ctx), reqctx.Language))
 	return a.mids
+}
+
+// errorPolicy is how the service answers with its errors, the same over REST
+// (appMids) and gRPC (buildGRPCServer): in the language of the request, and with
+// the message of a 5xx only outside production. The log always has it.
+func errorPolicy(ctx context.Context, d *deps.Deps) errs.Policy {
+	return errs.Policy{
+		Translate:    d.Translator(ctx).ErrorFunc(reqctx.Language),
+		ShowInternal: d.Opts.Env != config.EnvProduction,
+	}
 }
 
 // compactHandler builds the on-demand audit-log compaction endpoint, closing over

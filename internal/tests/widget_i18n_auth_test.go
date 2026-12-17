@@ -16,7 +16,7 @@ import (
 )
 
 // TestWidgetErrorLocalization checks that error responses are localized from the
-// Accept-Language header (i18n middleware + localizeErrors app middleware).
+// Accept-Language header (reqctx + errorPolicy of the server package).
 func TestWidgetErrorLocalization(t *testing.T) {
 	if testing.Short() {
 		t.Skip("integration test requires docker")

@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"google.golang.org/grpc/metadata"
+
 	"github.com/assanoff/skit/rest"
 
 	"github.com/assanoff/skit-x/internal/app/reqctx"
@@ -33,6 +35,28 @@ func TestMiddlewareParsesHeaders(t *testing.T) {
 	}
 	if got.CityID != 7 {
 		t.Errorf("CityID = %d, want 7", got.CityID)
+	}
+}
+
+// The middleware does not run in an RPC: the language comes from its metadata,
+// under the name a client or the gateway gives it.
+func TestLanguageOfRPC(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		md   metadata.MD
+		want string
+	}{
+		{"client", metadata.Pairs("accept-language", "ru-RU,en;q=0.5"), "ru"},
+		{"gateway", metadata.Pairs("grpcgateway-accept-language", "kk"), "kk"},
+		{"explicit", metadata.Pairs("x-language", "kk", "accept-language", "ru"), "kk"},
+		{"none", metadata.Pairs("x-tenant-id", "acme"), ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := metadata.NewIncomingContext(t.Context(), tc.md)
+			if got := reqctx.Language(ctx); got != tc.want {
+				t.Errorf("Language = %q, want %q", got, tc.want)
+			}
+		})
 	}
 }
 

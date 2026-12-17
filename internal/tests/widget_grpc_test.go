@@ -10,6 +10,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 
@@ -100,6 +101,9 @@ func TestWidgetGRPC(t *testing.T) {
 		t.Fatalf("expected NotFound, got %v (%v)", status.Code(err), err)
 	}
 
+	// The same error in the language of the metadata, as REST answers.
+	assertRussianNotFound(ctx, t, client)
+
 	// Bad id -> InvalidArgument.
 	_, err = client.GetWidget(ctx, widgetv1.GetWidgetRequest_builder{Id: "not-a-uuid"}.Build())
 	if status.Code(err) != codes.InvalidArgument {
@@ -113,5 +117,16 @@ func TestWidgetGRPC(t *testing.T) {
 	_, err = client.GetWidget(ctx, widgetv1.GetWidgetRequest_builder{Id: id}.Build())
 	if status.Code(err) != codes.NotFound {
 		t.Fatalf("expected NotFound after delete, got %v", status.Code(err))
+	}
+}
+
+// assertRussianNotFound asks client for an unknown widget in Russian and fails
+// the test unless the error is NotFound with a Russian message.
+func assertRussianNotFound(ctx context.Context, t *testing.T, client widgetv1.WidgetServiceClient) {
+	t.Helper()
+	ctx = metadata.AppendToOutgoingContext(ctx, "accept-language", "ru")
+	_, err := client.GetWidget(ctx, widgetv1.GetWidgetRequest_builder{Id: uuid.New().String()}.Build())
+	if status.Code(err) != codes.NotFound || !containsCyrillic(status.Convert(err).Message()) {
+		t.Fatalf("expected a Russian NotFound, got %v", err)
 	}
 }

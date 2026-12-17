@@ -293,6 +293,7 @@ func buildGRPCServer(ctx context.Context, cfg config.GRPC, d *deps.Deps) *grpcse
 			Addr:             cfg.Addr,
 			ShutdownTimeout:  cfg.ShutdownTimeout,
 			EnableReflection: cfg.Reflection,
+			Errors:           errorPolicy(ctx, d),
 			Metrics:          d.Metrics,
 			// Performance: messages use the protobuf Opaque API (edition 2023);
 			// tune transport here.

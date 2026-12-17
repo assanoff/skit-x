@@ -12,9 +12,12 @@
 package reqctx
 
 import (
+	"cmp"
 	"context"
 	"net/http"
 	"strconv"
+
+	"google.golang.org/grpc/metadata"
 
 	"github.com/assanoff/skit/i18n"
 	"github.com/assanoff/skit/rest"
@@ -58,8 +61,32 @@ func FromContext(ctx context.Context) RequestContext {
 	return rc
 }
 
-// Language returns the resolved request language code.
-func Language(ctx context.Context) string { return FromContext(ctx).Language }
+// Language returns the language code of the request: the one Middleware resolved
+// or, in an RPC, which Middleware does not see, the one of the same headers in
+// its incoming metadata.
+func Language(ctx context.Context) string {
+	if rc, ok := ctx.Value(ctxKey{}).(RequestContext); ok {
+		return rc.Language
+	}
+	return rpcLanguage(ctx)
+}
+
+// rpcLanguage returns the language code of the incoming metadata of an RPC. The
+// gRPC gateway passes Accept-Language of its client under a name of its own.
+func rpcLanguage(ctx context.Context) string {
+	md, _ := metadata.FromIncomingContext(ctx)
+	first := func(key string) string {
+		if v := md.Get(key); len(v) > 0 {
+			return v[0]
+		}
+		return ""
+	}
+	h := http.Header{}
+	h.Set("X-Language", first("x-language"))
+	h.Set("Accept-Language",
+		cmp.Or(first("accept-language"), first("grpcgateway-accept-language")))
+	return i18n.RequestLang(&http.Request{Header: h})
+}
 
 // TenantID returns the request tenant id.
 func TenantID(ctx context.Context) string { return FromContext(ctx).TenantID }
