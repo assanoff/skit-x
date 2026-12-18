@@ -1,0 +1,11 @@
+{
+  "name": "import-limit-caps-one-import",
+  "context": "The import limit is set to 2.",
+  "steps": [
+    "A client imports three widgets, one over the limit. The import is refused as invalid.",
+    "The client imports two widgets, exactly the limit. It is accepted and the two widgets arrive.",
+    "A second later there are still two widgets. The defaults are put back."
+  ],
+  "proof": "* On success\n** The limit is exact: one over is refused and queues nothing, the limit itself is accepted.\n* If unsuccessful\n** The limit is ignored, off by one, or a refused import is partly done.",
+  "source": "docs/swagger.yaml PUT /admin/widget-settings (import_limit) | question: the effect of the limit is not described in the document"
+}

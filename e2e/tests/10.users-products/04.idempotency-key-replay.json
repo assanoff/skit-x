@@ -1,0 +1,11 @@
+{
+  "name": "product-create-with-the-same-idempotency-key-is-answered-once",
+  "context": "No products. The service keeps idempotency keys of the product routes in its memory.",
+  "steps": [
+    "A client creates a Pen with a fresh key and another Pen with another fresh key. Both are created: two products.",
+    "The client did not see the first answer and repeats the very same request with the first key. It gets the answer of the first request: the same product id.",
+    "The database still holds two products."
+  ],
+  "proof": "* On success\n** Different keys make different products; the same key makes one, and its repeat gets the first answer.\n* If unsuccessful\n** The repeat creates a third product or is answered with an error.",
+  "source": "QA practice (idempotency of POST) | question: the header is not in docs/swagger.yaml"
+}

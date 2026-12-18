@@ -1,0 +1,11 @@
+{
+  "name": "control-character-is-refused-not-a-server-error",
+  "context": "An empty catalogue. The database cannot hold the NUL character in text. The API document does not say which characters are allowed.",
+  "steps": [
+    "A client creates a widget whose name contains the NUL character. The request is refused as invalid.",
+    "The client sends a good name with the NUL character in the description. Refused as invalid too.",
+    "The catalogue is still empty."
+  ],
+  "proof": "* On success\n** A value the storage cannot hold is the client's error (invalid argument).\n** Nothing was stored.\n* If unsuccessful\n** The answer is a server error: the service lets a bad value reach the database.",
+  "source": "QA practice (control characters) | docs/swagger.yaml POST /widgets 400 | question: allowed characters"
+}

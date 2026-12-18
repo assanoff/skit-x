@@ -1,0 +1,12 @@
+{
+  "name": "unavailable-receiver-is-retried-up-to-the-maximum",
+  "context": "The service notifies a receiver about every created widget. The receiver here is a stub of the stend mock server behind a toxiproxy proxy; it answers by the widget name (see mocks/mocks.yml). The service is set to 4 attempts, a 1 s timeout per attempt, a first retry delay of 200 ms and a cap of 1 s.",
+  "steps": [
+    "A client creates a widget the receiver answers with \"unavailable\" every time. The widget is created.",
+    "The receiver sees four attempts for it (the maximum), the first retry after the first backoff delay (about 200 ms).",
+    "A couple of seconds later there is no fifth attempt.",
+    "The widget can be opened."
+  ],
+  "proof": "* On success\n** Exactly 4 attempts, with a backoff between them, then the service gives up.\n* If unsuccessful\n** Fewer attempts than the configured maximum, no backoff, or more attempts than the maximum.",
+  "source": "config help of skit-x (WEBHOOK_MAX_ATTEMPTS \"max delivery attempts (retries on 429/503)\"; resilient client retries 429/503 with backoff; per-attempt timeout)"
+}

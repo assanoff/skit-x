@@ -1,0 +1,13 @@
+{
+  "name": "update-changes-only-the-sent-fields",
+  "context": "A widget \"before\" with the description \"keep me\". An update may carry any of the fields or none.",
+  "steps": [
+    "A client sends only a new description. The name stays; the id and creation time stay.",
+    "The client sends only a new name. The description stays.",
+    "The client sends an empty description. The description is cleared; the name stays.",
+    "The client sends an empty update. Nothing changes.",
+    "The client opens the widget and sees what the updates answered."
+  ],
+  "proof": "* On success\n** A field that is not sent is not touched; an empty string is a value.\n** The creation time never changes.\n* If unsuccessful\n** An update wipes the fields it did not carry, or does not tell empty from absent.",
+  "source": "docs/swagger.yaml UpdateWidgetReq (no required fields) | proto/widget/v1/widget.proto (partial update)"
+}

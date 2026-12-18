@@ -1,0 +1,10 @@
+{
+  "name": "failed-delivery-is-logged-and-good-delivery-is-not-an-error",
+  "context": "The service notifies a receiver about every created widget. The receiver here is a stub of the stend mock server behind a toxiproxy proxy; it answers by the widget name (see mocks/mocks.yml). The service is set to 4 attempts, a 1 s timeout per attempt, a first retry delay of 200 ms and a cap of 1 s.",
+  "steps": [
+    "A client creates a widget the receiver accepts. The service log from that moment has no error about the webhook.",
+    "The client creates a widget the receiver refuses with a server error. The widget is created, and the service log now has an error record naming the webhook address."
+  ],
+  "proof": "* On success\n** A delivery error is logged at error level; a good delivery is not.\n* If unsuccessful\n** The failure is silent, or a good delivery is logged as an error.",
+  "source": "config help of skit-x (\"a delivery error ... is logged\")"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "language-without-a-translation-changes-nothing",
+  "context": "A widget \"Plain\" with no translation. The service supports Russian and Kazakh.",
+  "steps": [
+    "A client reads the widget asking for Kazakh. There is no translation, so it gets the original.",
+    "The client asks for English, for an invented language, and for noise instead of a language. Each time it gets the original, not an error.",
+    "The client asks for Kazakh while reading an unknown widget, reading with a malformed id, and creating a widget without a name. The answers are the same errors as without a language: not found, invalid argument, invalid argument with the field name."
+  ],
+  "proof": "* On success\n** The language never makes a request fail and never hides what is stored.\n** Error answers keep their status and machine-readable code.\n* If unsuccessful\n** A language the service does not know is refused, or an error answer loses its code or turns into another status.",
+  "source": "config help of skit-x (translations apply \"when a translation exists\") | QA practice | question: the language headers and the translation of error texts are not in docs/swagger.yaml"
+}

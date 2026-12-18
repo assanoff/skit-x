@@ -1,0 +1,12 @@
+{
+  "name": "import-size-limits",
+  "context": "An empty catalogue. A batch holds up to 1000 widgets and may carry a name of up to 200 characters.",
+  "steps": [
+    "A client imports 1001 widgets. The batch is refused as invalid.",
+    "The client sends a batch name of 201 characters. Refused.",
+    "The client sends a batch name of exactly 200 characters with one widget. Accepted.",
+    "Only the widget of the accepted batch arrives; a second later nothing else has."
+  ],
+  "proof": "* On success\n** Both maxima are exact: one over is refused, the maximum is accepted.\n** A refused batch leaves nothing behind.\n* If unsuccessful\n** A limit is off by one, or an oversize batch is queued.",
+  "source": "docs/swagger.yaml ImportWidgetsReq (maxItems 1000, name maxLength 200) | QA practice (boundaries)"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "gateway-answers-errors-with-the-grpc-codes",
+  "context": "One widget \"gw-existing\" made through the gateway.",
+  "steps": [
+    "A client reads, renames and deletes a widget that does not exist. Each is \"not found\".",
+    "The client reads and deletes with an id that is not an id. Each is \"invalid argument\".",
+    "The client creates a widget without a name, with a name of 101 characters, with a body that is not JSON. Each is \"invalid argument\"; for the first two the answer names the field.",
+    "The client creates a widget with the name already taken. It is \"already exists\".",
+    "The database still holds only the first widget."
+  ],
+  "proof": "* On success\n** Every error has the right class (not found, invalid argument, already exists) and a machine-readable code; nothing is written.\n* If unsuccessful\n** A client error comes back as an internal error, the field is not named, or a refused request leaves a trace.",
+  "source": "proto/widget/v1/widget.proto (gateway annotations) | docs/swagger.yaml (400, 404, name maxLength 100, name required) | QA practice (every error code, no side effects)"
+}

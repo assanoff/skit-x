@@ -1,0 +1,10 @@
+{
+  "name": "list-is-newest-first-with-a-stable-tie-break",
+  "context": "Four widgets put into the table with chosen creation times; two of them have exactly the same time.",
+  "steps": [
+    "A client opens the list. The widgets come newest first; of the two with the same time the one with the larger id comes first.",
+    "The client creates a widget and opens the list again. The new widget is first."
+  ],
+  "proof": "* On success\n** The order is by creation time descending, then by id descending.\n** A new widget goes to the top.\n* If unsuccessful\n** The order is by name, oldest first, or undefined for equal times.",
+  "source": "migration 0010_widgets_keyset_index.sql (ORDER BY created_at DESC, id DESC) | QA practice (ordering)"
+}

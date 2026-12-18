@@ -1,0 +1,12 @@
+{
+  "name": "accepted-import-ends-with-the-widgets-in-the-table",
+  "context": "An empty catalogue. An import is accepted at once and carried out later by a background worker that polls the queue every 200 ms.",
+  "steps": [
+    "A client imports a batch of three widgets (one with a description, one without, one with a Cyrillic name and an emoji). The answer says the import is scheduled and counts three.",
+    "The test waits until the database holds three widgets.",
+    "Each widget has its name and description, an id and a creation time of the moment; the one without a description has an empty one.",
+    "The client lists the widgets and finds the imported ones. A second later there are still exactly three."
+  ],
+  "proof": "* On success\n** The widgets of the batch are in the table, once, with the right values.\n** The service answers before the work is done (accepted, not created).\n* If unsuccessful\n** The queue never drains, widgets are lost, doubled or garbled.",
+  "source": "docs/swagger.yaml POST /widgets/import (202, async) | migration 0001_init.sql | QA practice (idempotent worker)"
+}

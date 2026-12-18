@@ -1,0 +1,13 @@
+{
+  "name": "created-widget-is-stored-in-the-database",
+  "context": "An empty widgets table. The test reads PostgreSQL directly, beside the API.",
+  "steps": [
+    "A client creates a widget with a name and a description. It is created.",
+    "The database holds exactly one row for it, with the id, name and description the API answered.",
+    "The row's creation time is the moment of the request and the update time is not earlier.",
+    "The client creates a widget without a description. Its row has an empty description.",
+    "The table holds two rows."
+  ],
+  "proof": "* On success\n** The API answer and the stored row agree.\n** The service sets the timestamps itself.\n* If unsuccessful\n** The service answers \"created\" but stores nothing, stores other values, or stores a widget twice.",
+  "source": "migration 0001_init.sql (widgets table) | stend docs/API.md section 3 (querier) | QA practice"
+}

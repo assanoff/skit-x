@@ -1,0 +1,10 @@
+{
+  "name": "gateway-pages-by-page-and-page-size",
+  "context": "Five widgets created one second apart. The gRPC gateway has its own port and its own JSON.",
+  "steps": [
+    "A client asks the gateway for pages of two: g-5 and g-4, then g-3 and g-2, then g-1, then nothing.",
+    "The widget in the answer has its id and creation time under the names of the proto (createdAt)."
+  ],
+  "proof": "* On success\n** page and page_size select the slice; the order is newest first.\n** A page past the end is empty.\n* If unsuccessful\n** page_size is ignored, pages overlap, or the field names differ from the proto.",
+  "source": "proto/widget/v1/widget.proto (ListWidgets, google.api.http)"
+}

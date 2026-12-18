@@ -1,0 +1,10 @@
+{
+  "name": "no-widgets-means-an-empty-list",
+  "context": "An empty catalogue.",
+  "steps": [
+    "A client opens the list. It is an empty list with zero totals.",
+    "The client asks for the widget count. It is zero."
+  ],
+  "proof": "* On success\n** An empty catalogue is an empty list and a zero, never null or an error.\n* If unsuccessful\n** The list is null, missing or an error.",
+  "source": "docs/swagger.yaml GET /widgets (array), GET /widgets/count | QA practice (empty)"
+}

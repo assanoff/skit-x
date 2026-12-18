@@ -1,0 +1,11 @@
+{
+  "name": "widget-name-length-counts-characters",
+  "context": "An empty catalogue. A widget name may be up to 100 characters long. The limit counts characters, not bytes.",
+  "steps": [
+    "A client creates widgets with a name of exactly 100 Latin letters, 100 Cyrillic letters and 100 emoji. All three are created.",
+    "The client tries names of 101 Latin letters, 101 Cyrillic letters and 101 emoji. Each is refused as invalid; for the Latin one the error names the field.",
+    "The catalogue holds the three accepted widgets and nothing else."
+  ],
+  "proof": "* On success\n** Names of 100 characters are accepted whatever their byte size.\n** Names of 101 characters are refused.\n** Refused requests leave no widget.\n* If unsuccessful\n** A name is refused by bytes (Cyrillic or emoji of 100 characters rejected).\n** 101 characters are accepted or end in a server error.\n** A refused request still stores a widget.",
+  "source": "docs/swagger.yaml CreateWidgetReq.name maxLength 100 | QA practice (characters versus bytes)"
+}

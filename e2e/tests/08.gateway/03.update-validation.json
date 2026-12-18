@@ -1,0 +1,12 @@
+{
+  "name": "gateway-update-refuses-what-create-refuses",
+  "context": "Two widgets made through the gateway: \"gw-keeper\" with a description, and \"gw-other\".",
+  "steps": [
+    "A client renames \"gw-keeper\" to a name of 101 characters. It is refused as an invalid argument naming the field.",
+    "The client renames it to an empty name. It is refused as an invalid argument.",
+    "The client renames it to \"gw-other\". It is refused as \"already exists\".",
+    "\"gw-keeper\" is unchanged in the database."
+  ],
+  "proof": "* On success\n** The limits and the unique name hold for updates as for creates, and a refused update changes nothing.\n* If unsuccessful\n** The widget is saved with a name that create would refuse, or a taken name ends as an internal error.",
+  "source": "docs/swagger.yaml (UpdateWidgetReq maxLength 100; 400 on update) | migration 0001_init.sql (widgets_name_key) | QA practice"
+}

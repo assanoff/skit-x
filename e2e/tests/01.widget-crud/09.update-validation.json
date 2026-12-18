@@ -1,0 +1,12 @@
+{
+  "name": "invalid-update-is-refused-and-changes-nothing",
+  "context": "A widget \"stable\" with the description \"stays the same\".",
+  "steps": [
+    "A client renames it to 101 Cyrillic letters. Refused as invalid, the error names the name.",
+    "The client sets a description of 501 characters. Refused as invalid, the error names the description.",
+    "The client sends a number as the name, then a body that is not JSON. Both are refused.",
+    "The widget still has its name and its description."
+  ],
+  "proof": "* On success\n** Every invalid update is an invalid-argument error.\n** The widget is unchanged in the database.\n* If unsuccessful\n** Part of an invalid update is applied, or a bad value ends in a server error.",
+  "source": "docs/swagger.yaml PUT /widgets/{id} 400, UpdateWidgetReq maxLength 100 and 500"
+}

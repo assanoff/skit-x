@@ -1,0 +1,13 @@
+{
+  "name": "every-change-of-a-widget-is-a-numbered-version",
+  "context": "No widgets, an empty audit trail.",
+  "steps": [
+    "A client creates a widget, renames it, and changes its description.",
+    "The history of the widget has three versions, numbered 1, 2, 3 from the oldest, each holding the widget as it was after that change.",
+    "The audit table holds the same three rows; reading the history added none.",
+    "The client asks for the difference of version 2 against version 1. The text shows the old and the new name. Version 3 against itself: no difference.",
+    "A version that does not exist is \"not found\". A missing or non-numeric version in the request is an invalid argument."
+  ],
+  "proof": "* On success\n** One version per change, in order, with the state after the change; reading changes nothing; the difference is right and its errors are right.\n* If unsuccessful\n** A change is missing or doubled, versions are out of order, or a read writes to the trail.",
+  "source": "config help of skit-x (audit log history by versions) | QA practice (state transitions, every error code) | question: the routes are not in docs/swagger.yaml"
+}

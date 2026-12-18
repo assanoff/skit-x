@@ -1,0 +1,11 @@
+{
+  "name": "update-is-stored-and-table-edits-are-read",
+  "context": "One widget put into the table with creation and update times at the start of the year.",
+  "steps": [
+    "A client renames the widget. The update is accepted.",
+    "The row has the new name, the old description and the old creation time; its update time moved to the present.",
+    "The description is changed in the table directly. The client opens the widget and sees the new description with the renamed name."
+  ],
+  "proof": "* On success\n** The update is in the table, only for the sent fields.\n** Table edits are visible through the API at once.\n* If unsuccessful\n** The update is not stored, wipes other fields, or the creation time moves.",
+  "source": "migration 0001_init.sql (widgets table) | stend docs/API.md section 3 (querier)"
+}

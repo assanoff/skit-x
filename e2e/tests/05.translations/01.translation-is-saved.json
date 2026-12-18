@@ -1,0 +1,11 @@
+{
+  "name": "saved-translation-is-in-the-translations-table",
+  "context": "A widget \"Original\" with a description. Translations are kept in a table of the SDK, apart from the widget.",
+  "steps": [
+    "A client saves a Russian translation of the widget, name and description. The answer is the widget with the translated name and description.",
+    "The translations table holds two rows for this widget and language: one for the name and one for the description, with the translated texts.",
+    "The client opens the widget: it has the original name and description, in the API and in the widgets table."
+  ],
+  "proof": "* On success\n** The translation is stored per field and language.\n** The widget itself is not rewritten.\n* If unsuccessful\n** The translation is not stored, or it overwrites the widget.",
+  "source": "docs/swagger.yaml POST /widgets/{id}/translations | table translations (found in information_schema through the querier; not in the migrations)"
+}

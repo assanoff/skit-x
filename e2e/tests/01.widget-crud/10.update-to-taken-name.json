@@ -1,0 +1,11 @@
+{
+  "name": "rename-to-a-taken-name-is-a-conflict",
+  "context": "Two widgets, \"owner\" and \"other\". Names are unique; creating with a taken name is a conflict.",
+  "steps": [
+    "A client renames \"other\" to \"owner\". The request is refused as a conflict (\"already exists\"), as it would be on creation.",
+    "The widget \"other\" keeps its name and description.",
+    "The client renames \"other\" to \"other\". That is no conflict: the update succeeds."
+  ],
+  "proof": "* On success\n** A taken name is a conflict on update as on create.\n** A failed rename changes nothing.\n* If unsuccessful\n** The answer is a server error (500) that leaks the name of the database constraint.\n** The rename is applied.",
+  "source": "migration 0001_init.sql (unique index) | docs/swagger.yaml (no 5xx) | QA practice"
+}

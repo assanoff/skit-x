@@ -1,0 +1,10 @@
+{
+  "name": "invalid-import-is-refused-and-queues-nothing",
+  "context": "An empty catalogue. A batch needs at least one widget, and every widget in it follows the rules of a created widget.",
+  "steps": [
+    "A client sends a batch without the list, with an empty list, with one widget without a name (the error names the widget by its position), with a name of 101 characters, with a description of 501 characters, and with a body that is not JSON. Every request is refused as invalid.",
+    "A second later the database holds no widgets and no queued work."
+  ],
+  "proof": "* On success\n** One bad widget refuses the whole batch, with its position named.\n** Nothing is stored or queued.\n* If unsuccessful\n** Part of a bad batch is imported, or a bad batch is accepted and fails later in the background.",
+  "source": "docs/swagger.yaml ImportWidgetsReq (required, minItems 1), CreateWidgetReq | QA practice (no side effects)"
+}

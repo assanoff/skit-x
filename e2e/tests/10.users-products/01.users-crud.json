@@ -1,0 +1,13 @@
+{
+  "name": "users-are-created-read-updated-listed-and-deleted",
+  "context": "No users. The tests read the users table beside the API.",
+  "steps": [
+    "A client creates the users Alice and Bob. Each gets an id; the table holds the email and the name the client sent.",
+    "The client reads Alice by id. The list shows Bob first, then Alice, and says there are two users on one page.",
+    "The client walks the cursor list one user at a time: Bob with a cursor, then Alice and no cursor.",
+    "The client changes Alice's name, then her email. Each change keeps the other field; the table agrees and the update time moved.",
+    "The client deletes Alice. Reading her says she does not exist; the table holds only Bob."
+  ],
+  "proof": "* On success\n** The API and the table agree after every step; updates are partial; lists are newest first and complete.\n* If unsuccessful\n** A field is lost on a partial update, a deleted user remains, or the lists skip or repeat a user.",
+  "source": "migration 0006_users.sql (users table, unique email) | question: the routes are not in docs/swagger.yaml; the shapes follow the widget routes"
+}

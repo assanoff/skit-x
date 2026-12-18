@@ -1,0 +1,13 @@
+{
+  "name": "request-language-picks-the-saved-translation",
+  "context": "A widget \"Original\" with a description, and its translation into Kazakh. The service translates into Russian (default) and Kazakh.",
+  "steps": [
+    "A client reads the widget without naming a language. It gets the original name and description.",
+    "The client reads it asking for Kazakh with the service's own language header, then with the browser's Accept-Language header, then with a browser header that has a region and a list of weighted languages. Each time it gets the Kazakh name and description.",
+    "The client sends both headers, Kazakh in one and Russian in the other. It gets Kazakh: the service's own header wins.",
+    "The client lists the widgets in Kazakh: the widget is translated there too.",
+    "The stored widget is still the original."
+  ],
+  "proof": "* On success\n** The translation is applied for the language of the request, by either header, in lists and in single reads.\n** Nothing is rewritten in the database.\n* If unsuccessful\n** The original comes back although a translation exists, or the stored widget changes.",
+  "source": "config help of skit-x (TRANSLATION_DEFAULT_LANG, TRANSLATION_SUPPORTED, translationrest middleware) | question: the headers and their precedence are not in docs/swagger.yaml"
+}

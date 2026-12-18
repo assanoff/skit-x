@@ -1,0 +1,11 @@
+{
+  "name": "widget-count-follows-the-table",
+  "context": "The count is cached; a background job refreshes it every second in this stand.",
+  "steps": [
+    "Three widgets are put into the table. The count becomes three.",
+    "A client creates a widget. The count becomes four.",
+    "The client deletes it. The count is three again."
+  ],
+  "proof": "* On success\n** The count catches up with the table after every kind of change.\n* If unsuccessful\n** The count stays at an old value for good.",
+  "source": "docs/swagger.yaml GET /widgets/count (\"Cached widget count\") | config help of the count poller"
+}

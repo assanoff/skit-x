@@ -1,0 +1,11 @@
+{
+  "name": "unreachable-receiver-does-not-stop-creation",
+  "context": "The receiver is reached through a proxy that the test can switch off.",
+  "steps": [
+    "The proxy is switched off: the receiver cannot be reached.",
+    "A client creates a widget. It is created in under three seconds, can be opened and is in the database. Nothing reached the receiver.",
+    "The proxy is switched on again. A client creates another widget and the receiver gets its notification."
+  ],
+  "proof": "* On success\n** An unreachable receiver costs the client nothing; delivery resumes when the receiver is back.\n* If unsuccessful\n** The create fails or hangs while the receiver is down, or deliveries do not resume.",
+  "source": "config help of skit-x (\"a delivery error ... does not affect the producer\") | QA practice (dependency unreachable)"
+}

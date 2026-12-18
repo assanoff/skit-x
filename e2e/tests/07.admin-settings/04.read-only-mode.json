@@ -1,0 +1,13 @@
+{
+  "name": "read-only-mode-freezes-writes-and-keeps-reads",
+  "context": "A widget exists. The receiver of the webhook is a stub that accepts every widget.",
+  "steps": [
+    "An administrator switches read_only on.",
+    "A client tries to create, rename, delete and import. Each is refused as \"unavailable\".",
+    "The client reads the widget, lists the widgets and reads the settings. All work.",
+    "The database still holds the one widget, untouched, and the receiver heard only about its creation before the freeze.",
+    "The administrator switches read_only off. Creating and renaming work again."
+  ],
+  "proof": "* On success\n** Writes are refused and have no effect while read_only is on; reads are not touched; the switch works both ways.\n* If unsuccessful\n** A write gets through, a read is refused, or the freeze does not lift.",
+  "source": "docs/swagger.yaml PUT /admin/widget-settings (read_only) | question: the 503 answer is not in the document"
+}

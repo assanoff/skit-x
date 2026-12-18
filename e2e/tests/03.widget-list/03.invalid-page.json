@@ -1,0 +1,10 @@
+{
+  "name": "invalid-page-number-is-refused",
+  "context": "The list takes a 1-based page number. The OpenAPI document does not describe it.",
+  "steps": [
+    "A client asks for page 0, page -1, page \"abc\" and page 1.5. Each is refused as invalid.",
+    "The client asks for page 1 and gets the list."
+  ],
+  "proof": "* On success\n** Every non-page is an invalid-argument error.\n** The next valid request works.\n* If unsuccessful\n** A bad page is taken as page 1, or ends in a server error.",
+  "source": "proto/widget/v1/widget.proto ListWidgetsRequest | QA practice (boundaries) | question: the parameter is not in docs/swagger.yaml"
+}

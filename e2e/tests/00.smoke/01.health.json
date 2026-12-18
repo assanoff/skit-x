@@ -1,0 +1,11 @@
+{
+  "name": "service-is-up-and-ready",
+  "context": "The service is running with its PostgreSQL. It serves liveness and readiness probes on its technical server, apart from the API port.",
+  "steps": [
+    "An operator asks whether the process is alive. The answer is a JSON \"ok\".",
+    "The operator asks whether the service is ready to take traffic. The answer is \"ok\", and the database check inside it is \"ok\" too.",
+    "A client asks the API port for a path the service does not have. The service's own router answers \"not found\"."
+  ],
+  "proof": "* On success\n** Liveness and readiness are \"ok\"; readiness includes a working database.\n** An unknown path is \"not found\".\n* If unsuccessful\n** The service is down, not ready, or something else listens on the port.",
+  "source": "QA practice (health and readiness probes of a service)"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "widget-description-length-limit",
+  "context": "An empty catalogue. A description may be up to 500 characters long and may be left out.",
+  "steps": [
+    "A client creates a widget with a description of exactly 500 characters. The widget is created with the whole description.",
+    "The client tries 501 characters. The request is refused as invalid and the error names the description.",
+    "The client creates a widget without a description. It is created with an empty description."
+  ],
+  "proof": "* On success\n** 500 characters are accepted and kept whole.\n** 501 characters are refused with the field named.\n** A missing description is an empty one.\n* If unsuccessful\n** The boundary is off by one.\n** The refusal does not name the field.\n** A missing description comes back as null or is refused.",
+  "source": "docs/swagger.yaml CreateWidgetReq.description maxLength 500 | migration 0001_init.sql (default empty)"
+}

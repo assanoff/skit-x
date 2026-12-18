@@ -1,0 +1,12 @@
+{
+  "name": "list-is-paged-with-totals",
+  "context": "25 widgets created one second apart. The list gives a page at a time; the default page is the first and holds 10 widgets.",
+  "steps": [
+    "A client opens page 1: the 10 newest widgets, and the totals say 25 widgets on 3 pages.",
+    "Page 2: the next 10. Page 3: the last 5.",
+    "Page 4, past the end: no widgets, and the totals are the same.",
+    "Without a page number the client gets page 1."
+  ],
+  "proof": "* On success\n** Pages follow each other without gap or overlap, newest first.\n** The totals are right on every page.\n** A page past the end is empty, not an error.\n* If unsuccessful\n** A widget is on two pages or on none, a page is the wrong size, or the page past the end is an error.",
+  "source": "proto/widget/v1/widget.proto ListWidgetsRequest (1-based page) | QA practice (paging) | question: default size and size parameter of the REST list are not in docs/swagger.yaml"
+}

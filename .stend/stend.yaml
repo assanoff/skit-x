@@ -1,0 +1,48 @@
+# The stand of skit-x: stend up builds skit-x on this machine and starts it
+# with its database, toxiproxy and the stend sidecar; stend suite runs the
+# tests of e2e/ inside the stand; stend down -v removes it. See e2e/README.md.
+project: skit-x
+dir: e2e  # holds tests/ and mocks/
+source: .  # the sources of skit-x: this repository
+build:
+  # go.mod replaces github.com/assanoff/skit with ../skit, which is outside
+  # the build context of Docker: skit-x is built here, and .stend/Dockerfile
+  # copies the binary. stend sets STEND_COVER_FLAGS (coverage below) and
+  # GOARCH (that of the Docker server).
+  run:
+    - go build -trimpath ${STEND_COVER_FLAGS} -o bin/skit-x .
+  env: { GOOS: linux, CGO_ENABLED: "0" }
+compose:
+  # The PostgreSQL of docker-compose.yml as it is; .stend/compose.yml adds
+  # skit-x and toxiproxy, and turns off what this stand does not use.
+  files: [docker-compose.yml, .stend/compose.yml]
+app:
+  service: app
+  # The REST API. The probes are on the technical server (:6060), so the
+  # stand waits for the healthcheck of app in .stend/compose.yml.
+  port: 8080
+stend:
+  # The image of the sidecar. Empty, a release of stend takes its own image;
+  # a stend built from a checkout has none, and STEND_IMAGE names one built
+  # from that checkout (e2e/README.md).
+  image: ${STEND_IMAGE:-}
+  # /api/docker/logs: 06.webhook/05 reads the log of the application.
+  docker: true
+  # The querier and the truncate resets of suite.conf go to the database
+  # directly, not through toxiproxy.
+  postgres:
+    DB_HOST: postgres
+    DB_USER: postgres
+    DB_PASS: postgres
+    DB_NAME: skit
+# The variables of the hurl files: addresses inside the stand, where hurl
+# runs (in the sidecar, as do the runs started in its UI).
+vars:
+  host: app:8080
+  gateway_host: app:8081
+  debug_host: app:6060
+  stend_host: localhost:8081
+  toxiproxy_host: toxiproxy:8474
+# skit-x is built with -cover; stend suite writes the report of its packages
+# into .stend/state/report/coverage after the run.
+coverage: { packages: ./... }

@@ -1,0 +1,4 @@
+# The build context of .stend/Dockerfile is the repository: BuildKit reads
+# this file next to the Dockerfile, and the image needs the binary only.
+*
+!bin/skit-x

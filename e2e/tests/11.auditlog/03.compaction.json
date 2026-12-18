@@ -1,0 +1,13 @@
+{
+  "name": "compaction-thins-long-histories-and-leaves-short-ones",
+  "context": "The audit trail holds a model with 150 versions (above the threshold of 100) and a model with 5 versions.",
+  "steps": [
+    "An administrator starts the compaction. One model was thinned and some versions were deleted, fewer than all the old ones.",
+    "The long history keeps its 20 most recent versions and its latest version, and has fewer old versions than before.",
+    "The short history still has its 5 versions.",
+    "The thinned history can still be read, ending with version 150.",
+    "The administrator starts the compaction again. Nothing is left to thin: no model, nothing deleted."
+  ],
+  "proof": "* On success\n** The recent past stays whole, the distant past is thinned, short histories are left alone, and the operation can be repeated.\n* If unsuccessful\n** Recent versions disappear, short histories are cut, or every run keeps deleting.",
+  "source": "config help of skit-x (POST /auditlog/compact, COMPACT_THRESHOLD, keep recent, factor) | question: the route and the exact rule are not in docs/swagger.yaml"
+}

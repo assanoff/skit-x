@@ -1,0 +1,88 @@
+# The stand of skit-x on top of docker-compose.yml, whose PostgreSQL it
+# keeps. Paths are relative to the repository; STEND_SOURCE is the directory
+# of the sources, which stend sets. stend moves every published port to an
+# ephemeral port of 127.0.0.1 and adds its sidecar, the service stend: the
+# receiver of the webhook (its mock server on :8080) and the querier.
+services:
+  app:
+    build:
+      context: ${STEND_SOURCE:-.}
+      # Copies bin/skit-x, which build.run of .stend/stend.yaml makes.
+      dockerfile: .stend/Dockerfile
+    # toxiproxy has no healthcheck: wait until its proxy of the database
+    # listens, then migrate (the migrations are in the binary) and serve.
+    # exec makes skit-x PID 1, so the SIGTERM of a stop reaches it and Go
+    # writes the coverage counters.
+    command:
+      - sh
+      - -c
+      - until nc -z toxiproxy 5433; do sleep 0.2; done;
+        skit-x migrate up && exec skit-x serve
+    stop_grace_period: 30s
+    environment:
+      APP_ENV: e2e
+      LOG_LEVEL: info
+      HTTP_ADDR: ":8080"
+      GRPC_ADDR: ":9090"
+      # grpcurl finds the service without .proto files (e2e/grpc/).
+      GRPC_REFLECTION: "true"
+      GATEWAY_ADDR: ":8081"
+      # The technical server: /healthz, /readyz, /metrics. skit-x defaults it
+      # to localhost:6060, which nothing outside the container reaches.
+      DEBUG_ADDR: ":6060"
+      # The database through toxiproxy (proxy postgres), so a test can take
+      # it away. DB_HOST is host:port.
+      DB_HOST: toxiproxy:5433
+      DB_NAME: skit
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      # The widget.created webhook through toxiproxy (proxy webhook) to the
+      # stub in stend's mock server (e2e/mocks/mocks.yml).
+      WEBHOOK_URL: http://toxiproxy:8091/hooks/widget-created
+      WEBHOOK_TIMEOUT: 1s
+      WEBHOOK_MAX_ATTEMPTS: "4"
+      WEBHOOK_BACKOFF_BASE: 200ms
+      WEBHOOK_BACKOFF_MAX: 1s
+      # The import queue and the cached widget count.
+      WORKER_INTERVAL: 200ms
+      WORKER_COUNT_INTERVAL: 1s
+      # Off in this stand: auth (no secret) and the broker (no host).
+      # Idempotency keys stay in the process.
+      AUTH_JWT_SECRET: ""
+      BROKER_HOST: ""
+      DEDUP_URI: mem://
+    # REST, the grpc-gateway, gRPC and the technical server.
+    ports: ["8080", "8081", "9090", "6060"]
+    # Liveness on the technical server: stend up and the coverage restart of
+    # stend suite wait for it. Every second while it starts, then rarely, so
+    # the probe does not fill the log the tests read.
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://localhost:6060/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+      start_interval: 1s
+    depends_on:
+      postgres: { condition: service_healthy }
+      toxiproxy: { condition: service_started }
+
+  # Between skit-x and the receiver of its webhook (proxy webhook, :8091 ->
+  # the mock server of stend) and between skit-x and its database (proxy
+  # postgres, :5433 -> postgres). The tests drive it through its API
+  # ({{toxiproxy_host}}): POST /reset at the start of a file, a proxy
+  # switched off or slowed down in the middle.
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    command: ["-host=0.0.0.0", "-config=/config/toxiproxy.json"]
+    volumes:
+      - ./.stend/toxiproxy.json:/config/toxiproxy.json:ro
+    ports: ["8474"]
+
+  # The broker and Redis of docker-compose.yml are off in this stand
+  # (BROKER_HOST and DEDUP_URI above): a profile nobody turns on leaves them
+  # out of it.
+  rabbitmq:
+    profiles: [off]
+  redis:
+    profiles: [off]

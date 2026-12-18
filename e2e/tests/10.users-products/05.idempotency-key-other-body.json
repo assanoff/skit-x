@@ -1,0 +1,11 @@
+{
+  "name": "idempotency-key-reused-for-another-product-is-refused",
+  "context": "No products. The service keeps idempotency keys of the product routes in its memory.",
+  "steps": [
+    "A client creates a Pen with a fresh key. It is created.",
+    "The client sends a Notebook with the same key. The service refuses it as a client error instead of answering as if the Notebook were the Pen.",
+    "The database holds only the Pen."
+  ],
+  "proof": "* On success\n** A key stands for one request; a different request under it is refused and creates nothing.\n* If unsuccessful\n** The answer is a success for the Notebook request (it carries the Pen's answer), so the client believes its Notebook exists.",
+  "source": "QA practice (idempotency of POST) | question: the header and the rule for another body are not in docs/swagger.yaml"
+}

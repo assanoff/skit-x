@@ -1,0 +1,11 @@
+{
+  "name": "receiver-that-fails-once-gets-the-widget-on-the-retry",
+  "context": "The receiver is the stub, plus a one-time rule added by the test: the first notification of a widget named \"flaky-...\" is answered \"unavailable\".",
+  "steps": [
+    "A client creates the widget \"flaky-widget\". It is created.",
+    "The receiver sees two attempts for it: the first answered \"unavailable\", the second accepted, the second after a pause.",
+    "The mock server confirms that the one-time rule fired exactly once."
+  ],
+  "proof": "* On success\n** A transient 503 is recovered by one retry.\n* If unsuccessful\n** The widget is never delivered after one failure, or the retry comes with no pause.",
+  "source": "config help of skit-x (retries 429/503 with backoff) | stend docs/API.md section 5 (mock context.times, verification)"
+}

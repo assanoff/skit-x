@@ -1,0 +1,11 @@
+{
+  "name": "delete-removes-the-row-and-frees-the-name",
+  "context": "Two widgets put into the table.",
+  "steps": [
+    "A client deletes one widget. The delete is accepted.",
+    "The table holds only the other widget.",
+    "The client creates a widget with the deleted widget's name. It is created: the name is free again."
+  ],
+  "proof": "* On success\n** The row is gone, the neighbour is untouched.\n** A deleted name can be used again.\n* If unsuccessful\n** The row stays, the wrong row goes, or the name stays taken.",
+  "source": "migration 0001_init.sql (widgets table) | stend docs/API.md section 3 (querier)"
+}

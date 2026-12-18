@@ -1,0 +1,14 @@
+{
+  "name": "widget-crud-round-trip",
+  "context": "An empty widget catalogue. A client manages widgets through the REST API.",
+  "steps": [
+    "A client creates a widget \"alpha\" with a description. The widget is created and gets an id.",
+    "The client opens the widget by its id and sees the same name.",
+    "The client opens the list of widgets and finds the new widget in it, with its name and description.",
+    "The client renames the widget without sending the description. The new name is shown and the description is untouched.",
+    "The client deletes the widget. Opening it afterwards says it does not exist.",
+    "The client opens a widget by an id that is not an id at all. The request is rejected as invalid."
+  ],
+  "proof": "* On success\n** Each step answers as described: created, found, listed, renamed with the description kept, deleted, gone, invalid id rejected.\n* If unsuccessful\n** The widget is missing from the list, the description is lost on a partial update, a deleted widget is still served, or a bad id is answered with a server error.",
+  "source": "docs/swagger.yaml (widgets, widgets/{id}) | QA practice"
+}

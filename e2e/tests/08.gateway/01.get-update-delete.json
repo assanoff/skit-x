@@ -1,0 +1,13 @@
+{
+  "name": "gateway-gets-updates-and-deletes-a-widget",
+  "context": "An empty widgets table. The gRPC HTTP gateway has its own port.",
+  "steps": [
+    "A client creates a widget through the gateway and reads it back: id, name, description and both times are there.",
+    "The client renames it, sending only the name. The description stays.",
+    "The client sends an empty description. It is a value: the description is cleared and the name is kept.",
+    "The REST API and the database show the same widget, renamed, without a description.",
+    "The client deletes the widget through the gateway. Reading it through the gateway or the REST API says it does not exist, and the table is empty."
+  ],
+  "proof": "* On success\n** The gateway does the same as the REST API on the same data, and tells an absent field from an empty one.\n* If unsuccessful\n** A partial update wipes the other field, an empty value is ignored, or the transports disagree.",
+  "source": "proto/widget/v1/widget.proto (GetWidget, UpdateWidget with explicit presence, DeleteWidget and their http annotations)"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "only-429-and-503-are-retried",
+  "context": "The service notifies a receiver about every created widget. The receiver here is a stub of the stend mock server behind a toxiproxy proxy; it answers by the widget name (see mocks/mocks.yml). The service is set to 4 attempts, a 1 s timeout per attempt, a first retry delay of 200 ms and a cap of 1 s.",
+  "steps": [
+    "A client creates a widget the receiver answers with \"bad request\" (400) and another it answers with \"server error\" (500). Both are created.",
+    "After the longest retry schedule has run out, the receiver has seen exactly one request for each."
+  ],
+  "proof": "* On success\n** 400 and 500 get one attempt: no hidden retries.\n* If unsuccessful\n** The service retries errors it was told not to retry.",
+  "source": "config help of skit-x (\"retries 429/503\") | QA practice (how many calls went out)"
+}

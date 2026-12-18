@@ -1,0 +1,11 @@
+{
+  "name": "creation-succeeds-whatever-the-receiver-answers",
+  "context": "The service notifies a receiver about every created widget. The receiver here is a stub of the stend mock server behind a toxiproxy proxy; it answers by the widget name (see mocks/mocks.yml). The service is set to 4 attempts, a 1 s timeout per attempt, a first retry delay of 200 ms and a cap of 1 s.",
+  "steps": [
+    "A client creates widgets named so that the receiver answers \"unavailable\" (503), \"too many requests\" (429), \"server error\" (500) and \"bad request\" (400). Every widget is created.",
+    "Every widget can be opened, and all four are in the database.",
+    "The receiver was called: it saw the failures it produced."
+  ],
+  "proof": "* On success\n** A delivery error never reaches the client.\n** The widgets exist.\n* If unsuccessful\n** A receiver's failure turns into an error for the client or leaves the widget unsaved.",
+  "source": "config help of skit-x (\"a delivery error ... is logged ... but does not affect the producer\")"
+}

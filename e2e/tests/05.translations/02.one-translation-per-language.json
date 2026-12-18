@@ -1,0 +1,11 @@
+{
+  "name": "one-translation-per-widget-field-and-language",
+  "context": "A widget \"Table\".",
+  "steps": [
+    "A client saves a Russian name, then another Russian name for the same widget. The second is answered.",
+    "The table holds one Russian name for the widget, the last one.",
+    "The client saves a Kazakh name. The table now holds two names: Kazakh and Russian, the Russian one untouched."
+  ],
+  "proof": "* On success\n** Saving again replaces; another language adds.\n* If unsuccessful\n** Two rows for one language, or a second language overwrites the first.",
+  "source": "docs/swagger.yaml POST /widgets/{id}/translations | table translations (found in information_schema through the querier; not in the migrations) | QA practice (repeats)"
+}

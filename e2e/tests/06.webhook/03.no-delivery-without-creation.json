@@ -1,0 +1,12 @@
+{
+  "name": "receiver-hears-only-about-creations",
+  "context": "A widget put into the table directly. The receiver accepts every widget.",
+  "steps": [
+    "A client tries to create a widget without a name and another with a taken name. Both are refused.",
+    "The client updates, reads, lists and deletes the seeded widget.",
+    "The client creates a control widget.",
+    "The receiver got one notification, about the control widget. A second later still one."
+  ],
+  "proof": "* On success\n** Only a successful creation is announced.\n* If unsuccessful\n** A refused create, an update or a delete sends a notification.",
+  "source": "config help of skit-x (the event is widget.created) | QA practice (no side effects)"
+}

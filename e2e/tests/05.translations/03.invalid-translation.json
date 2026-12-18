@@ -1,0 +1,10 @@
+{
+  "name": "invalid-translation-is-refused-and-stores-nothing",
+  "context": "A widget \"Chair\". A translation needs a language of up to 10 characters and a name of up to 100; the description is up to 500.",
+  "steps": [
+    "A client sends a translation without a language, without a name, with a language of 11 characters, a name of 101, a description of 501, a body that is not JSON, a malformed widget id, and an unknown language. Each is refused as invalid; for the field errors the field is named.",
+    "The translations table is empty."
+  ],
+  "proof": "* On success\n** Every invalid translation is an invalid-argument error.\n** Nothing is stored.\n* If unsuccessful\n** A bad translation is stored or ends in a server error.",
+  "source": "docs/swagger.yaml POST /widgets/{id}/translations | table translations (found in information_schema through the querier; not in the migrations) | question: the supported languages are not listed in the document"
+}

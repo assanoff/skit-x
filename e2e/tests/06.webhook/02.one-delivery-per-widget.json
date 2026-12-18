@@ -1,0 +1,10 @@
+{
+  "name": "one-delivery-for-each-created-widget",
+  "context": "An empty catalogue and a receiver that accepts every widget.",
+  "steps": [
+    "Two widgets are created through the REST API and a third through the gateway of the gRPC API.",
+    "The receiver got three notifications, one for each widget, each with its own id and name."
+  ],
+  "proof": "* On success\n** One delivery per created widget, whichever API created it.\n* If unsuccessful\n** A widget is not announced, or announced twice, or one notification carries another widget's data.",
+  "source": "config help of skit-x (\"POSTs each created widget\") | QA practice (duplicates)"
+}

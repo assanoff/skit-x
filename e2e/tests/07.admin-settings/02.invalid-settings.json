@@ -1,0 +1,10 @@
+{
+  "name": "invalid-settings-are-refused-and-change-nothing",
+  "context": "The settings hold import_limit 40. The import limit is a number from 1 to 1000.",
+  "steps": [
+    "An administrator saves an import limit of 0, 1001, -1, a word, no limit at all, a read_only that is not a boolean, and a body that is not JSON. Every request is refused as invalid.",
+    "The settings, in the API and in the database, still hold 40. The defaults are put back."
+  ],
+  "proof": "* On success\n** Each bad settings document is an invalid-argument error.\n** The stored settings do not change.\n* If unsuccessful\n** A bad value is saved in whole or in part, or ends in a server error.",
+  "source": "docs/swagger.yaml PUT /admin/widget-settings 400 | question: the range of import_limit is not in the document"
+}

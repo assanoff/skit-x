@@ -1,0 +1,13 @@
+{
+  "name": "users-refuse-taken-emails-invalid-input-and-unknown-ids",
+  "context": "Two users: Carol and Dave.",
+  "steps": [
+    "A client creates a user with Carol's email, and renames Dave's email to Carol's. Both are refused as \"already exists\".",
+    "The client creates a user with an empty email, with an email that is not an email, and with an empty name; and sets Dave's email to text that is not an email. Each is refused as an invalid argument naming the field.",
+    "The client sends a body that is not JSON. It is refused as an invalid argument.",
+    "The client reads, updates and deletes a user that does not exist. Each is \"not found\". The client reads with an id that is not an id, and asks for page 0 of the list. Each is an invalid argument.",
+    "The table still holds Carol and Dave exactly as they were created."
+  ],
+  "proof": "* On success\n** Every refusal has the right class and a machine-readable code, and writes nothing.\n* If unsuccessful\n** A client error is answered as a server error, a bad value is stored, or a refused request changes a user.",
+  "source": "migration 0006_users.sql (unique email) | QA practice (every error code, invalid input, no side effects) | question: the routes are not in docs/swagger.yaml"
+}

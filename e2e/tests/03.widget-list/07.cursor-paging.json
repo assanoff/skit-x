@@ -1,0 +1,13 @@
+{
+  "name": "cursor-paging-walks-every-widget-once-newest-first",
+  "context": "Seven widgets, one second apart; two of them share the same creation time.",
+  "steps": [
+    "A client opens the cursor list with a page size of three. It gets the three newest widgets and a cursor for the rest.",
+    "Meanwhile a newer widget is added.",
+    "The client follows the cursor. It gets the next three, starting right after the last widget of the first page, the two widgets with equal times in a fixed order.",
+    "The client follows the next cursor: the last widget, and no cursor any more.",
+    "A new walk without a cursor starts with the new widget."
+  ],
+  "proof": "* On success\n** Every widget appears exactly once, newest first, equal times in a fixed order.\n** A widget added during the walk shifts nothing.\n** The last page carries no cursor.\n* If unsuccessful\n** A widget is repeated or skipped at a page border, or the walk never ends.",
+  "source": "migration 0010_widgets_keyset_index.sql (keyset pagination, ORDER BY created_at DESC, id DESC) | question: the route is not in docs/swagger.yaml"
+}

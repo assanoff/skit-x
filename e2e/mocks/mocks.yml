@@ -1,0 +1,91 @@
+# =============================================================================
+# The receiver of the widget.created webhook of skit-x.
+#
+#   app --> toxiproxy:8091 (proxy webhook) --> stend's mock server (stend:8080)
+#
+# For every created widget the service POSTs /hooks/widget-created with
+# Content-Type: application/json and the body
+#   {"id": "<uuid>", "name": "...", "description": "...", "created_at": "<RFC 3339>"}
+#
+# THE OUTCOME is chosen by the widget name. A name that starts with "hook-" gets
+# a special answer; any other name is accepted at once:
+#   hook-503-...   503 Service Unavailable, every time
+#   hook-429-...   429 Too Many Requests with Retry-After: 1, every time
+#   hook-500-...   500 Internal Server Error, every time
+#   hook-400-...   400 Bad Request, every time
+#   hook-slow-...  200, but after 3 s: longer than WEBHOOK_TIMEOUT (1s)
+#   anything else  200 {"received": true}
+#
+# A test may add its own mock through /api/mockserver/api/mocks: newer mocks are
+# checked first, so a mock with "times: 1" answers the first attempt only (a
+# receiver that fails once). At the start of a file: /api/mockserver/api/reset,
+# then /api/mockserver/mocks/reload brings this file back.
+# =============================================================================
+
+- request:
+    method: POST
+    path: /hooks/widget-created
+    body:
+      name: {matcher: ShouldNotStartWith, value: "hook-"}
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+    body: '{"received": true}'
+
+- request:
+    method: POST
+    path: /hooks/widget-created
+    body:
+      name: {matcher: ShouldStartWith, value: "hook-503-"}
+  response:
+    status: 503
+    headers:
+      Content-Type: application/json
+    body: '{"error": "unavailable"}'
+
+- request:
+    method: POST
+    path: /hooks/widget-created
+    body:
+      name: {matcher: ShouldStartWith, value: "hook-429-"}
+  response:
+    status: 429
+    headers:
+      Content-Type: application/json
+      Retry-After: "1"
+    body: '{"error": "too many requests"}'
+
+- request:
+    method: POST
+    path: /hooks/widget-created
+    body:
+      name: {matcher: ShouldStartWith, value: "hook-500-"}
+  response:
+    status: 500
+    headers:
+      Content-Type: application/json
+    body: '{"error": "internal"}'
+
+- request:
+    method: POST
+    path: /hooks/widget-created
+    body:
+      name: {matcher: ShouldStartWith, value: "hook-400-"}
+  response:
+    status: 400
+    headers:
+      Content-Type: application/json
+    body: '{"error": "bad request"}'
+
+- request:
+    method: POST
+    path: /hooks/widget-created
+    body:
+      name: {matcher: ShouldStartWith, value: "hook-slow-"}
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+    body: '{"received": true}'
+    delay: 3s

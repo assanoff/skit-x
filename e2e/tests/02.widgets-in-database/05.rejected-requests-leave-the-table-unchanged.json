@@ -1,0 +1,10 @@
+{
+  "name": "refused-requests-have-no-side-effects",
+  "context": "One widget in the table, put there directly.",
+  "steps": [
+    "A client sends a create without a name, a create with the name already taken, an update with a name of 101 characters, an update and a delete of an id nobody owns. Every request is refused (invalid, conflict, invalid, not found, not found).",
+    "The table still holds the one widget, every value and both timestamps exactly as seeded."
+  ],
+  "proof": "* On success\n** Each refusal has its error and the table is byte for byte unchanged.\n* If unsuccessful\n** A refused request changes the widget, adds a row or deletes one.",
+  "source": "migration 0001_init.sql (widgets table) | stend docs/API.md section 3 (querier) | docs/swagger.yaml error codes | QA practice (no side effects)"
+}

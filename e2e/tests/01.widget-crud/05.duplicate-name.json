@@ -1,0 +1,13 @@
+{
+  "name": "widget-name-is-unique",
+  "context": "A widget name is unique in the catalogue (a unique index of the database). The error is not described in the API document.",
+  "steps": [
+    "A client creates a widget \"unique-name\". It is created.",
+    "The client creates another widget with the same name and a different description. The request is refused as a conflict (\"already exists\").",
+    "The first widget is as it was.",
+    "A widget with the name \"seeded-name\" is put straight into the database. A client who creates a widget with that name is refused as a conflict as well.",
+    "The catalogue holds two widgets: the refused requests added none."
+  ],
+  "proof": "* On success\n** A taken name is a conflict, whoever took it.\n** The first widget is untouched.\n** Refused requests store nothing.\n* If unsuccessful\n** The second widget is created, or the clash is a server error, or the first widget is overwritten.",
+  "source": "migration 0001_init.sql (unique index widgets_name_key) | QA practice | question: 409 is not in docs/swagger.yaml"
+}

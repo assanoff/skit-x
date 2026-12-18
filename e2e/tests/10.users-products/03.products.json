@@ -1,0 +1,13 @@
+{
+  "name": "products-are-created-read-updated-listed-and-deleted",
+  "context": "No products. The tests read the products table beside the API.",
+  "steps": [
+    "A client creates a Pen at 150 and a Notebook at 900. The table holds both with their prices.",
+    "The client reads the Pen. The list shows the Notebook first and two products in total; the cursor list gives the Notebook and a cursor for the rest.",
+    "The client changes the Pen's price only. The name stays; the table agrees.",
+    "The client creates a product with a negative price, with an empty name, and with a price that is not a number. Each is refused as an invalid argument (the first two name the field). It reads a product that does not exist: not found.",
+    "The client deletes the Pen. Reading it says it does not exist; the table holds only the Notebook."
+  ],
+  "proof": "* On success\n** The API and the table agree after every step; refusals write nothing.\n* If unsuccessful\n** A price or a name is lost or wrong in the table, a negative price is accepted, or a deleted product remains.",
+  "source": "migration 0007_products.sql (products table) | QA practice (invalid input) | question: the routes and the rule for the price are not in docs/swagger.yaml"
+}

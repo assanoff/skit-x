@@ -1,0 +1,13 @@
+{
+  "name": "database-outage-is-reported-refused-and-survived",
+  "context": "One widget exists. The service reaches its database through a proxy that the test can switch off. The service keeps running during the whole test.",
+  "steps": [
+    "The database becomes unreachable.",
+    "The probe for liveness still says the service is alive. The probe for readiness says it is not ready and names the database.",
+    "A client creates a widget and another reads the existing one. Both get a server-side failure, quickly (not a hang, not \"created\", not \"not found\").",
+    "The database comes back. Readiness says ok again.",
+    "The existing widget is served, the widget refused during the outage is not in the table, and creating it now works."
+  ],
+  "proof": "* On success\n** The service tells apart \"alive\" and \"ready\", fails fast and honestly, writes nothing during the outage, and works again without a restart.\n* If unsuccessful\n** Readiness stays ok, the requests hang or pretend to succeed, or a restart is needed.",
+  "source": "QA practice (dependency unreachable) | readiness \"pings the dependencies\" (smoke test, config help) | question: docs/swagger.yaml names no answer for it"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "too-many-requests-is-retried-after-the-pause-the-receiver-asked-for",
+  "context": "The service notifies a receiver about every created widget. The receiver here is a stub of the stend mock server behind a toxiproxy proxy; it answers by the widget name (see mocks/mocks.yml). The service is set to 4 attempts, a 1 s timeout per attempt, a first retry delay of 200 ms and a cap of 1 s. For the widgets of this test the receiver answers 429 with \"Retry-After: 1\" every time.",
+  "steps": [
+    "A client creates a widget. It is created.",
+    "The receiver sees four attempts for it (the maximum).",
+    "Between the first and the last attempt the service waited at least 2.9 s: each of the three pauses was the second the receiver asked for, longer than the 200 ms of the backoff."
+  ],
+  "proof": "* On success\n** 429 is retried up to the maximum and Retry-After is honored.\n* If unsuccessful\n** 429 is not retried, or the pause ignores Retry-After, or the number of attempts is wrong.",
+  "source": "config help of skit-x (\"retries 429/503 with backoff\", \"honors Retry-After\", WEBHOOK_MAX_ATTEMPTS)"
+}

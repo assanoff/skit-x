@@ -1,0 +1,13 @@
+{
+  "name": "seeded-rows-are-served-by-the-api",
+  "context": "An empty widgets table. Rows are written into it directly, as another service or a migration would.",
+  "steps": [
+    "Two widgets are put into the table: one with a Cyrillic name with an emoji and chosen timestamps, one without a description.",
+    "A client opens the first widget by its id and sees every value as seeded, the timestamps included.",
+    "The client opens the second and sees an empty description (the column default).",
+    "The client lists the widgets and finds both, with a total of two.",
+    "The widget count becomes two (the count is cached and refreshes in the background, so the test waits for it)."
+  ],
+  "proof": "* On success\n** Whatever is in the table is served: by id, in the list and in the count.\n** Non-Latin characters and emoji survive.\n* If unsuccessful\n** The service serves a copy that does not follow the table, or garbles characters or timestamps.",
+  "source": "migration 0001_init.sql (widgets table) | stend docs/API.md section 3 (querier) | docs/swagger.yaml (/widgets/count: cached count)"
+}

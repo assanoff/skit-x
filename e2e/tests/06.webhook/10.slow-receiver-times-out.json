@@ -1,0 +1,11 @@
+{
+  "name": "slow-receiver-does-not-hold-the-client",
+  "context": "The service notifies a receiver about every created widget. The receiver here is a stub of the stend mock server behind a toxiproxy proxy; it answers by the widget name (see mocks/mocks.yml). The service is set to 4 attempts, a 1 s timeout per attempt, a first retry delay of 200 ms and a cap of 1 s. For the widgets of this test the receiver answers after 3 s.",
+  "steps": [
+    "A client creates a widget whose notification the receiver answers after 3 seconds. The widget is created, and the answer comes in under 2.5 s: the service did not wait for the slow receiver.",
+    "The receiver was called for that widget, and the widget can be opened.",
+    "The client creates another widget, which the receiver accepts at once. It is created in under a second and delivered."
+  ],
+  "proof": "* On success\n** The per-attempt timeout is enforced; the producer is not held; the service is not stuck afterwards.\n* If unsuccessful\n** The create waits for the full 3 s, or later notifications are held up.",
+  "source": "config help of skit-x (WEBHOOK_TIMEOUT \"per-attempt timeout for webhook delivery\")"
+}

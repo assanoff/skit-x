@@ -1,0 +1,11 @@
+{
+  "name": "created-widget-is-delivered-to-the-receiver",
+  "context": "An empty catalogue and a receiver that accepts every widget. The service is configured with a webhook address.",
+  "steps": [
+    "A client creates a widget with a name and a description. It is created.",
+    "The receiver gets one notification: a JSON POST carrying the same id, name, description and creation time the client was given. The receiver accepted it.",
+    "The widget is in the database."
+  ],
+  "proof": "* On success\n** Exactly one delivery with the widget as created.\n** The delivery is about a stored widget.\n* If unsuccessful\n** The receiver gets nothing, gets another body, or gets it twice.",
+  "source": "config help of skit-x (WEBHOOK_URL: widget.created notifications; eventbus consumer POSTs each created widget) | mocks/mocks.yml"
+}

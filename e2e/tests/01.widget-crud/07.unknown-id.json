@@ -1,0 +1,12 @@
+{
+  "name": "unknown-and-malformed-ids",
+  "context": "A catalogue where the widget 00000000-0000-4000-8000-000000000404 does not exist.",
+  "steps": [
+    "A client opens, renames and deletes the widget that does not exist. Each answer is \"not found\".",
+    "The client does the same with an id that is not an id. Each answer is \"invalid argument\".",
+    "The client creates a widget and deletes it. A second delete says \"not found\".",
+    "The client renames the deleted widget. \"Not found\": the widget does not come back. Opening it also says \"not found\"."
+  ],
+  "proof": "* On success\n** Unknown id is 404, malformed id is 400, for read, update and delete.\n** A deleted widget stays deleted.\n* If unsuccessful\n** A malformed id is answered with a server error, or an unknown one with success, or an update recreates the widget.",
+  "source": "docs/swagger.yaml GET, PUT, DELETE /widgets/{id} 404 | QA practice (final state)"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "invalid-create-requests-are-refused-and-store-nothing",
+  "context": "An empty catalogue. A widget needs a name; the request must be a JSON object.",
+  "steps": [
+    "A client tries to create a widget without a name, with an empty name, with a null name, with a number instead of a name, with a body that is not JSON and with no body at all. Every request is refused as invalid; for a missing or empty name the error names the field.",
+    "The catalogue is still empty."
+  ],
+  "proof": "* On success\n** Each refusal is an invalid-argument error of the API.\n** No widget was stored.\n* If unsuccessful\n** A bad request is accepted, or ends in a server error, or leaves a widget behind.",
+  "source": "docs/swagger.yaml POST /widgets 400, CreateWidgetReq.required name | QA practice (equivalence classes)"
+}

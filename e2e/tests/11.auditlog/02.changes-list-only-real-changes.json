@@ -1,0 +1,12 @@
+{
+  "name": "changes-list-names-only-the-fields-that-changed",
+  "context": "A widget \"changes-one\" is created and then renamed to \"changes-two\".",
+  "steps": [
+    "A client asks for the changes of the widget. There are two versions.",
+    "Version 1, the creation, shows the name \"changes-one\" appearing.",
+    "Version 2, the rename, shows the name going from \"changes-one\" to \"changes-two\" and the update time moving.",
+    "Version 2 does not list the creation time as changed: it was not."
+  ],
+  "proof": "* On success\n** The changes are exactly the fields the client or the clock changed.\n* If unsuccessful\n** A field that kept its value is reported as changed (for instance the creation time, whose text differs only in the precision of its fraction of a second).",
+  "source": "QA practice (the audit trail is the truth about changes) | question: the route is not in docs/swagger.yaml"
+}

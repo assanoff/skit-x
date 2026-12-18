@@ -1,0 +1,10 @@
+{
+  "name": "invalid-cursor-is-refused-as-a-client-error",
+  "context": "One widget exists.",
+  "steps": [
+    "A client asks for the next page with a cursor that is not encoded text at all. The service refuses it as an invalid argument.",
+    "The client sends a cursor that is well-formed text but was never issued by the service. The service refuses it the same way, not as an internal error."
+  ],
+  "proof": "* On success\n** A cursor that cannot be understood is the client's error, answered with the code invalid_argument.\n* If unsuccessful\n** The service answers an internal error for a foreign cursor and prints the parser's text.",
+  "source": "QA practice (invalid input is a 400) | question: the route is not in docs/swagger.yaml"
+}

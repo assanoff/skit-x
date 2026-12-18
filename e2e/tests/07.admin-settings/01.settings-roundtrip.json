@@ -1,0 +1,11 @@
+{
+  "name": "saved-settings-are-read-back-and-kept",
+  "context": "The administrator settings of the widgets: read_only and import_limit (default: writes allowed, 1000). They are kept in a table of the service.",
+  "steps": [
+    "An administrator saves import_limit 25. The answer shows the saved settings.",
+    "Reading the settings gives the same. The database holds them as a document.",
+    "The administrator saves the boundary value 1, then puts the defaults back."
+  ],
+  "proof": "* On success\n** A PUT is what a GET returns afterwards, and it is persisted.\n* If unsuccessful\n** The settings are not saved, or kept only in memory, or partly saved.",
+  "source": "docs/swagger.yaml /admin/widget-settings | table settings (found through the querier) | QA practice"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "update-cannot-empty-the-name",
+  "context": "A widget \"has-a-name\". A widget must have a name on creation; the API document does not say what an update may do.",
+  "steps": [
+    "A client renames the widget to an empty name. The request is refused as invalid and the error names the field.",
+    "The widget keeps its name."
+  ],
+  "proof": "* On success\n** The rule \"a widget has a name\" holds for update as for create.\n* If unsuccessful\n** The widget is left with an empty name.",
+  "source": "QA practice | docs/swagger.yaml CreateWidgetReq.required name | question to the spec"
+}
