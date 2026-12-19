@@ -17,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/assanoff/skit/closer"
 	"github.com/assanoff/skit/dbtest"
 
 	"github.com/assanoff/skit-x/internal/app/config"
@@ -109,11 +110,21 @@ func newTestServer(ctx context.Context, t *testing.T) (*httptest.Server, config.
 	log := slog.New(slog.DiscardHandler)
 	slog.SetDefault(log) // quiet dim/closer init logs
 
-	handler, err := server.Handler(ctx, cfg, log)
+	handler, err := server.Handler(ctx, testCloser(t), cfg, log)
 	if err != nil {
 		t.Fatalf("build handler: %v", err)
 	}
 	return startServer(t, handler), cfg
+}
+
+// testCloser returns the closer of the service a test builds. It releases what
+// the service built (the DB pool, the telemetry) when the test ends, before the
+// containers the test started earlier go.
+func testCloser(t *testing.T) *closer.Closer {
+	t.Helper()
+	c := closer.New()
+	t.Cleanup(func() { _ = c.CloseSync() })
+	return c
 }
 
 // startServer serves handler on the in-memory network of httptest, closed at

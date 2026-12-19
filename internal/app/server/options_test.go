@@ -11,12 +11,11 @@ import (
 	"testing"
 
 	"github.com/assanoff/skit/buildinfo"
+	"github.com/assanoff/skit/closer"
 	"github.com/assanoff/skit/httpserver"
-	"github.com/assanoff/skit/metrics"
 	"github.com/assanoff/skit/rest/router"
 
 	"github.com/assanoff/skit-x/internal/app/config"
-	"github.com/assanoff/skit-x/internal/app/deps"
 )
 
 // probe stands in for Install: a route set without the business handlers and the
@@ -148,22 +147,29 @@ func TestVersion(t *testing.T) {
 	}
 }
 
-// newTestApp builds the app from options without starting it. The container is
-// empty: initDeps would connect to Postgres (initAuditLog provisions its schema),
-// and the route sets under test resolve nothing from it at build time.
+// newTestApp builds the app from options without starting it. Every
+// dependency is lazy, so nothing connects to Postgres until a route asks for
+// it; the route sets under test resolve nothing at build time.
 func newTestApp(t *testing.T, options ...Option) *App {
 	t.Helper()
+	t.Setenv("OTEL_TRACES_EXPORTER", "none") // no collector
 
 	log := slog.New(slog.DiscardHandler)
-	opts := config.ServerOpts{Service: "test"}
-	d := &deps.Deps{Opts: opts, Logger: log, Metrics: metrics.New()}
-	a := newApp(opts, log, d)
-	for _, add := range options {
-		if err := add(context.Background(), a); err != nil {
-			t.Fatalf("option: %v", err)
-		}
+	c := closer.New()
+	t.Cleanup(func() { _ = c.CloseSync() })
+	a, err := New(context.Background(), c, testOpts(), log, options...)
+	if err != nil {
+		t.Fatalf("new: %v", err)
 	}
 	return a
+}
+
+// testOpts is the smallest config New builds the app from: the defaults the
+// flags would set, without a database, a broker or a collector to reach.
+func testOpts() config.ServerOpts {
+	opts := config.ServerOpts{Service: "test"}
+	opts.Dedup.URI = "mem://"
+	return opts
 }
 
 func handlerOf(t *testing.T, a *App, i int) http.Handler {

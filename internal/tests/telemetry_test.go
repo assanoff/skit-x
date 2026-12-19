@@ -48,7 +48,7 @@ func TestTracesReachCollector(t *testing.T) {
 	t.Setenv("OTEL_TRACES_EXPORTER", "otlp")
 	t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://"+endpoint)
 	t.Setenv("OTEL_BSP_SCHEDULE_DELAY", "100") // ms: export the span at once
-	handler, err := server.Handler(ctx, cfg, slog.New(slog.DiscardHandler))
+	handler, err := server.Handler(ctx, testCloser(t), cfg, slog.New(slog.DiscardHandler))
 	if err != nil {
 		t.Fatalf("build handler: %v", err)
 	}

@@ -83,7 +83,7 @@ func TestGroupVsRouteAuth(t *testing.T) {
 
 	log := slog.New(slog.DiscardHandler)
 	slog.SetDefault(log)
-	handler, err := server.Handler(ctx, cfg, log)
+	handler, err := server.Handler(ctx, testCloser(t), cfg, log)
 	is.NoErr(err) // build handler
 	srv := startServer(t, handler)
 

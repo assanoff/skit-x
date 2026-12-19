@@ -28,7 +28,7 @@ func TestWidgetGRPC(t *testing.T) {
 
 	log := slog.New(slog.DiscardHandler)
 
-	gs, err := server.GRPCServer(ctx, cfg, log)
+	gs, err := server.GRPCServer(ctx, testCloser(t), cfg, log)
 	if err != nil {
 		t.Fatalf("build grpc server: %v", err)
 	}

@@ -63,7 +63,7 @@ func TestWidgetAuth(t *testing.T) {
 
 	log := slog.New(slog.DiscardHandler)
 	slog.SetDefault(log)
-	handler, err := server.Handler(ctx, cfg, log)
+	handler, err := server.Handler(ctx, testCloser(t), cfg, log)
 	if err != nil {
 		t.Fatalf("build handler: %v", err)
 	}

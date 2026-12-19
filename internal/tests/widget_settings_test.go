@@ -33,7 +33,7 @@ func TestWidgetSettings(t *testing.T) {
 
 	log := slog.New(slog.DiscardHandler)
 	slog.SetDefault(log) // quiet dim/closer init logs
-	handler, err := server.Handler(ctx, cfg, log)
+	handler, err := server.Handler(ctx, testCloser(t), cfg, log)
 	is.NoErr(err)
 	srv := startServer(t, handler)
 
