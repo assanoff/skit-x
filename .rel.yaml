@@ -1,0 +1,14 @@
+# What rel (github.com/assanoff/cmd/rel) does before it tags a release of
+# skit-x: the build, the tests and the checks of the wire contracts. make
+# openapi regenerates docs/: a tree that is clean before it must be clean
+# after, so a spec that is out of date stops the release. The last line
+# compares gRPC and REST with the latest tag; ALLOW_BREAKING=1 in the
+# environment skips it, for a break that is meant.
+verify:
+  - go build ./...
+  - go test -short ./...
+  - make openapi
+  - test -n "$ALLOW_BREAKING" || make breaking breaking-rest
+# The Go API of api/, core/ and gen/ names the step, and gorelease validates it.
+suggest: [api]
+message: "Release {version}"

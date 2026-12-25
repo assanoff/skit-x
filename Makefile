@@ -4,7 +4,7 @@ APP         := skit-x
 GO          ?= go
 BIN         := bin/$(APP)
 
-# Version is stamped into the binary (skit/buildinfo.version) and used by `release`.
+# Version is stamped into the binary (skit/buildinfo.version).
 # Derived from git: the latest tag, or a short SHA (with -dirty) when untagged.
 VERSION     ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 LDFLAGS     := -X github.com/assanoff/skit/buildinfo.version=$(VERSION)
@@ -240,7 +240,8 @@ migrate-status: ## Show migration status
 # tag; falls back to the `main` branch when there is no tag yet. Override, e.g.
 #   make breaking AGAINST='.git#branch=main,subdir=proto'
 BUF_BASELINE ?= $(shell git describe --tags --abbrev=0 2>/dev/null || echo main)
-AGAINST      ?= .git#subdir=proto,ref=$(BUF_BASELINE)
+# \#: a bare # starts a comment, and the baseline would lose its ref.
+AGAINST      ?= .git\#subdir=proto,ref=$(BUF_BASELINE)
 
 .PHONY: proto
 proto: ## Generate gRPC code from .proto (run proto-tools first)
@@ -283,58 +284,18 @@ tools: proto-tools ## Install convenience dev tools (test output, proto)
 #   - gRPC    : buf breaking            (make breaking)
 #   - REST    : oasdiff on the OpenAPI  (make breaking-rest)
 #
-# release-suggest aggregates all three; release-auto tags gorelease's suggestion
-# but refuses when a wire gate (gRPC/REST) reports a breaking change: that bump is
-# a deliberate one, a minor on v0.x and a major from v1 on. check-version enforces
-# one semver step.
+# A release is a vX.Y.Z tag pushed to origin; .github/workflows/release.yml then
+# builds the binaries and publishes the GitHub Release. The tag is cut by rel,
+# which takes the step from gorelease:
+#   go install github.com/assanoff/cmd/rel@latest
+#   rel next         the version the Go API diff calls for
+#   rel auto         verify, tag and push that version
+#   rel minor        the next minor version, chosen by hand
+# Every release, one chosen by hand included, runs the wire gates too
+# (.rel.yaml): openapi, which must leave the committed spec as it is, breaking
+# and breaking-rest. A deliberate break of the gRPC or REST contract is a minor
+# on v0.x and a major from v1 on: ALLOW_BREAKING=1 rel minor
 # ---------------------------------------------------------------------------
 .PHONY: gorelease
 gorelease: ## Go-API diff of the public packages (api/, core/, gen/) vs the latest tag
 	$(GO) run $(GORELEASE)
-
-.PHONY: release-suggest
-release-suggest: openapi ## Suggest the next version from the Go + gRPC + REST contract diffs
-	@echo "── Go API (gorelease) ──";   $(GO) run $(GORELEASE) || true
-	@echo "── gRPC (buf breaking) ──";  $(MAKE) -s breaking      && echo "  gRPC: compatible" || echo "  gRPC: BREAKING"
-	@echo "── REST (oasdiff) ──";       $(MAKE) -s breaking-rest && echo "  REST: compatible" || echo "  REST: BREAKING"
-	@echo "Pick gorelease's suggestion; if any wire gate is BREAKING: a minor on v0.x, a major from v1 on."
-
-.PHONY: release-auto
-release-auto: check-clean openapi ## Tag & push gorelease's suggested version (refuses on a wire-contract break)
-	@$(MAKE) -s breaking      || { echo "gRPC contract broke — bump a minor on v0.x, a major from v1 on: make release V=..."; exit 1; }
-	@$(MAKE) -s breaking-rest || { echo "REST contract broke — bump a minor on v0.x, a major from v1 on: make release V=..."; exit 1; }
-	@v=$$($(GO) run $(GORELEASE) 2>/dev/null | sed -n 's/^Suggested version: //p'); \
-	if [ -z "$$v" ]; then \
-		echo "gorelease gave no suggestion (incompatible Go API or first release) — use make release V=..."; exit 1; \
-	fi; \
-	echo ">> gorelease suggests $$v"; $(MAKE) release V=$$v
-
-.PHONY: check-clean
-check-clean:
-	@test -z "$$(git status --porcelain)" || \
-		{ echo "working tree is dirty — commit (or stash) changes before releasing"; \
-		  git status --short; exit 1; }
-
-.PHONY: check-version
-check-version:
-	@test -n "$(V)" || { echo "usage: make release V=vX.Y.Z"; exit 1; }
-	@echo "$(V)" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$$' || \
-		{ echo "V must be vX.Y.Z (no prerelease/build suffix): got $(V)"; exit 1; }
-	@cur=$$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$$' | sort -V | tail -n1); \
-	if [ -z "$$cur" ]; then \
-		echo ">> first release ($(V)); no prior tag to compare against"; \
-	else \
-		cv=$${cur#v}; cM=$${cv%%.*}; cr=$${cv#*.}; cm=$${cr%%.*}; cp=$${cr##*.}; \
-		np="v$$cM.$$cm.$$((cp + 1))"; nm="v$$cM.$$((cm + 1)).0"; nj="v$$((cM + 1)).0.0"; \
-		case "$(V)" in \
-			"$$np"|"$$nm"|"$$nj") echo ">> $(V) is exactly one step above $$cur" ;; \
-			*) echo "ERROR: $(V) must be exactly one step above the latest tag $$cur"; \
-			   echo "       allowed: $$np (patch) | $$nm (minor) | $$nj (major)"; exit 1 ;; \
-		esac; \
-	fi
-
-.PHONY: release
-release: check-clean check-version ## Tag & push a release: make release V=v0.1.0
-	@echo ">> verifying build & tests"; $(GO) build ./... && $(GO) test -short ./...
-	@echo ">> tagging $(V)"; git tag -a $(V) -m "Release $(V)"
-	@echo ">> pushing $(V)"; git push origin $(V)
