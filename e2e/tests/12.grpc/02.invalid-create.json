@@ -1,0 +1,10 @@
+{
+  "name": "grpc-create-without-a-name",
+  "context": "An empty widget catalogue. A client uses the gRPC API.",
+  "steps": [
+    "A client creates a widget with an empty name. The request is refused as invalid, and the answer says that the name is wrong.",
+    "Nothing is in the table."
+  ],
+  "proof": "* On success\n** The refusal names the field in a form a program can read, and nothing is stored.\n* If unsuccessful\n** The widget is stored, or the client gets an error it cannot tie to a field.",
+  "source": "docs/swagger.yaml (name is required) | QA practice (machine-readable errors)"
+}

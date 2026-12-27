@@ -1,0 +1,12 @@
+{
+  "name": "grpc-widget-round-trip",
+  "context": "An empty widget catalogue. A client manages widgets through the gRPC API.",
+  "steps": [
+    "A client creates a widget with a description. The widget is created and gets an id.",
+    "The client opens the widget by its id, then the list: the widget is in both.",
+    "The client renames the widget without sending the description. The new name is shown, the description is untouched, and the REST API serves the new name.",
+    "The client deletes the widget. Opening it afterwards says it does not exist, and the list is empty."
+  ],
+  "proof": "* On success\n** Each step answers as described: created, found, listed, renamed with the description kept, deleted, gone.\n* If unsuccessful\n** A partial update loses the description, a deleted widget is still served, or the two APIs show different widgets.",
+  "source": "proto/widget/v1/widget.proto (WidgetService) | QA practice"
+}

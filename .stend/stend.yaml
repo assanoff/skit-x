@@ -35,6 +35,8 @@ stend:
     DB_USER: postgres
     DB_PASS: postgres
     DB_NAME: skit
+  # The gRPC API of skit-x for /api/grpc: 12.grpc calls it with JSON.
+  grpc: { GRPC_TARGET: "app:9090" }
 # The variables of the hurl files: addresses inside the stand, where hurl
 # runs (in the sidecar, as do the runs started in its UI).
 vars:

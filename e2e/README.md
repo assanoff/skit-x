@@ -34,13 +34,15 @@ STEND_IMAGE=stend-dev:local stend up
 
 or set `stend.image` in `.stend/local.yaml`, which is of this checkout only.
 
+The manifest needs a stend with the gRPC bridge, newer than v0.7.3: an older one stops at the key `stend.grpc`.
+
 ## The stand
 
 | Service | What it is | Inside the stand |
 |---|---|---|
 | app | skit-x built with coverage; `migrate up`, then `serve` | REST `app:8080` (`{{host}}`), gateway `app:8081` (`{{gateway_host}}`), gRPC `app:9090`, technical server `app:6060` with `/healthz`, `/readyz`, `/metrics` (`{{debug_host}}`) |
 | postgres | the database of `docker-compose.yml` | `postgres:5432`, database `skit` |
-| stend | the sidecar: querier, mock server, docker logs; runs hurl | API `localhost:8081` from inside it (`{{stend_host}}`), mock engine `stend:8080` |
+| stend | the sidecar: querier, mock server, gRPC bridge, docker logs; runs hurl | API `localhost:8081` from inside it (`{{stend_host}}`), mock engine `stend:8080` |
 | toxiproxy | between app and the webhook receiver (proxy `webhook`, `:8091`) and its database (proxy `postgres`, `:5433`) | API `toxiproxy:8474` (`{{toxiproxy_host}}`) |
 
 hurl runs inside the sidecar, so the variables of the tests are addresses inside the stand: `vars` of
@@ -73,16 +75,17 @@ before the group and between its files.
 | `09.database-outage` | the database taken away with toxiproxy: probes, refused work, recovery |
 | `10.users-products` | the other two models: users (unique email) and products, with the querier; `Idempotency-Key` on products |
 | `11.auditlog` | the audit trail of a widget: versions, diff, changes, compaction |
+| `12.grpc` | the gRPC API: create, read, list, partial update, delete; an invalid name with its details; a deadline |
 
-`grpc/01.widget.sh` is the gRPC scenario (grpcurl over server reflection, needs `grpcurl` and `jq`). It is not a
-hurl file and runs from this machine: `GRPC_ADDR=127.0.0.1:<port> bash e2e/grpc/01.widget.sh`, with the port that
-`stend ps` shows for 9090.
+`12.grpc` calls gRPC through the bridge of stend: `POST /api/grpc/<service>/<method>` with the request as JSON, over
+server reflection. `grpcurl -plaintext 127.0.0.1:<port> list`, with the port that `stend ps` shows for 9090, does the
+same by hand.
 
 ### Red on purpose
 
 Nine tests are red: each is a defect of skit-x that is not fixed yet, and the test stays as the regression test of
-its fix. A run counts only red tests outside this list. The last run: 60 files, 51 green, these 9 red, and e2e
-coverage of skit-x 69.4 %.
+its fix. A run counts only red tests outside this list. The last run: 63 files, 54 green, these 9 red, and e2e
+coverage of skit-x 69.6 %.
 
 | Defect of skit-x | Red test |
 |---|---|
